@@ -300,3 +300,4 @@ body{overscroll-behavior:none}
 #sheet .settings-bar button{margin:0;min-height:44px;color:#17222a;background:#ffca79;border-color:#ffdf95}
 #sheet .settings-bar button:before{content:"← ";font-size:17px}
 #sheet:has(.settings-bar)>button:first-of-type{color:#ecf2ed;background:linear-gradient(165deg,#43535b,#20313c);border-color:#768588}
+#hud #enableAudio{position:absolute;top:16%;right:12px;pointer-events:auto;border:1px solid #8be3df;background:#102835e6;color:#dafaf5;border-radius:5px;padding:10px 12px;font-size:13px}

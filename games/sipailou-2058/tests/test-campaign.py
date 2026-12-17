@@ -44,7 +44,7 @@ with sync_playwright() as pw:
   start(5,3,0,0)
   const boss=enemies[0],fog=scene.fog.color.clone()
   function run(n){for(let i=0;i<n;i++)updateWorld(.04)}
-  run(105)
+  run(151) // The flagship finishes deploying at 6 s.
   const deployed=boss.rig.bays.every(o=>o.children.length&&Math.abs(o.position.x)>.07)
   hitEnemy(boss,500);run(16)
   const launch=enemies.length===3&&boss.rig.bays.every(o=>Math.abs(o.position.x)>.29)
@@ -62,7 +62,7 @@ with sync_playwright() as pw:
   resume();run(30);advance(1.2)
   const delayed=state==='play'&&finale.falling&&boss.p.y<altitude
   if(steady)restore()
-  else run(30)
+  else run(140) // Debris stays active until 6.8 s after collapse.
   const cleaned=!finale.falling&&!boss.mesh.parent&&!boss.shadow.parent&&scene.fog.color.equals(fog)
   opts.steady=prev
   return {deployed,launch,lane,reverse,paused,delayed,cleaned}

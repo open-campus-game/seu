@@ -67,7 +67,8 @@ export function campaign({quality,foliage,avenueProps,roots,roads,scene,camera,c
  loadArmada(fleet,canvas,bell,enemies).then(()=>{scout=fleet.get(2)})
  const unlocked=()=>[true,true,stage===2||!!(done&1)]
  const active=()=>state==='play'
- const audio=sound(opts),tone=audio.tone
+ const audio=sound(opts,false,blocked=>{$('enableAudio').hidden=!blocked}),tone=audio.tone
+ listen($('enableAudio'),'click',()=>{if(active())audio.play()})
  const pan=p=>Math.sin(Math.atan2(p.x-pos.x,pos.z-p.z)+yaw)
  const finale=flagshipSequence({audio,opts,trace,scraps,debris,scene,floor,pan,say})
  const openArchive=archive($('archive'))
@@ -946,5 +947,5 @@ export function campaign({quality,foliage,avenueProps,roots,roads,scene,camera,c
   advance(dt);updateHUD()
   return true
  }
- return {tick,start:()=>start(0,0,0,0),unlockAudio(){if(state==='play')audio.play()},dispose(){ac.abort();audio.stop();document.exitPointerLock?.();scraps.clear?.();closeWheel(false)},draw:()=>{if(active()&&!(stage===5&&(!enemies.length||enemies.some(e=>e.kind===4&&!e.online))))drawGun(gun,opts.steady?0:kick,bob,opts.steady?0:reload,time,opts.steady,gyro.motion)}}
+ return {tick,start:()=>start(0,0,0,0),unlockAudio(){if(state==='play')audio.play()},dispose(){ac.abort();audio.dispose();document.exitPointerLock?.();scraps.clear?.();closeWheel(false)},draw:()=>{if(active()&&!(stage===5&&(!enemies.length||enemies.some(e=>e.kind===4&&!e.online))))drawGun(gun,opts.steady?0:kick,bob,opts.steady?0:reload,time,opts.steady,gyro.motion)}}
 }

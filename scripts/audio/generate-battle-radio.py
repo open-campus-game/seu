@@ -41,6 +41,33 @@ styles = {
     },
 }
 
+campaign = {
+    'repeat': '十七点零五分，南门封闭。十七点零五分，南门封闭。',
+    'flank': '西侧路口又来了两辆。转炮塔，别让它们绕到背后！',
+    'west': '广播又重复了。大礼堂前，沿东西大道向西，赶往西操场！',
+    'turn': '前方路口向北，绕过回廊。注意拦截！',
+    'rescue': '进入西操场，清除敌车。蓝色双箭头是自己人，靠近停车，接收记录。',
+    'escort': '记录到手。护送灰狼返回维修区，替它清路！',
+    'crossing': '灰狼要过路口了。前方有车，掩护它！',
+    'repair': '灰狼受损！靠近它，停车抢修！',
+    'gate-link': '灰狼安全了。向东回到梧桐道，转向南门，突破封锁！',
+    'avenue': '沿梧桐道向南，清掉前方两辆封锁车！',
+    'approach': '南门前，驶入黄色对接区。停车二十秒，上传结束记录。',
+    'docked': '对接成功。保持停车，转动炮塔，守住后方！',
+    'lost': '上传暂停。回到对接区，停车续传！',
+    'incoming': '第二辆从后面来了！守住！',
+    'count': '三，二，一。',
+    'clear': '十七点零六分。演习结束，南门开放。',
+    'home': '总算走过这一分钟了。辛苦，收车吧。',
+}
+public_address = ('repeat', 'clear', 'count')
+for key in campaign:
+    styles[key] = ({
+        'voice': 'Kore',
+        'instructions': '标准普通话，中国大陆新闻女主播，播音腔，咬字清晰，平静庄重，匀速报时。',
+    } if key in public_address else styles['briefing'])
+lines.update(campaign)
+
 def generate(item):
     name, text = item
     style = styles.get(name, {})
@@ -54,12 +81,15 @@ def generate(item):
         json=payload, timeout=(15, 120))
     if not response.ok or not response.headers.get('content-type', '').startswith('audio/'):
         raise RuntimeError(f'{name} 语音请求失败，HTTP {response.status_code}')
-    directory = ROOT / ('games/campus-armor/assets/audio' if name == 'briefing' else 'games/sipailou-2058/assets/audio')
-    target = directory / ('briefing.mp3' if name == 'briefing' else f'pa-{name}.mp3')
+    directory = ROOT / ('games/campus-armor/assets/audio' if name in campaign or name == 'briefing' else 'games/sipailou-2058/assets/audio')
+    target = directory / (f'{name}.mp3' if name in campaign or name == 'briefing' else f'pa-{name}.mp3')
     # Combat broadcasts already synthesize the open/close cues during playback.
     # The separate stabilizer and armor clips need their own push-to-talk cues.
-    cues = name in ('briefing', 'stabilizer')
-    if name == 'briefing':
+    cues = name in ('briefing', 'stabilizer') or (name in campaign and name not in public_address)
+    if name in public_address:
+        filters = ('highpass=f=220,lowpass=f=5500,acompressor=threshold=0.08:ratio=3,'
+                   'aecho=0.84:0.83:65|135|240:0.24|0.14|0.08,loudnorm=I=-16:TP=-2:LRA=4')
+    elif cues and name != 'stabilizer':
         filters = ('highpass=f=300,lowpass=f=3000,equalizer=f=1700:t=q:w=1.15:g=4.5,'
                    'acompressor=threshold=0.055:ratio=4:attack=3:release=70:makeup=1.8,'
                    'acrusher=bits=11:mix=0.12:mode=log:aa=1,'
@@ -96,6 +126,8 @@ def generate(item):
 
 if __name__ == '__main__':
     names = sys.argv[1:] or list(lines)
+    if names == ['--campaign']:
+        names = list(campaign)
     unknown = set(names) - set(lines)
     if unknown:
         raise SystemExit('未知台词：' + ', '.join(sorted(unknown)))
