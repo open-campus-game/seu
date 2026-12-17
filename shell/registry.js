@@ -9,14 +9,14 @@ export const modules=[
   load:()=>import('../campus-walking/index.js')
  },
  {
-  id:'sipailou-2058',kind:'game',title:'决战四牌楼：2058',
+  id:'sipailou-2058',kind:'game',title:'四牌楼 2058',
   image:'./games/sipailou-2058/assets/images/black-bell.jpg',
   tags:['第一人称战役','约 5 分钟'],
   route:'#/games/sipailou-2058',prepare:()=>primeAudio('sipailou-2058',['pa-gate','advance']),
   load:()=>import('../games/sipailou-2058/index.js')
  },
  {
-  id:'campus-armor',kind:'game',title:'四牌楼：失控的装甲',
+  id:'campus-armor',kind:'game',title:'失控的装甲',
   image:'./games/campus-armor/assets/images/cover.jpg',
   tags:['坦克战','四关短战役'],route:'#/games/campus-armor',prepare:prepareIntroAudio,
   load:()=>import('../games/campus-armor/index.js')

@@ -24,11 +24,10 @@ with sync_playwright() as pw:
         errors=[]
         page.on('pageerror',lambda e:errors.append(str(e)))
         page.goto(url+'#/games/campus-armor')
+        page.get_by_text('开始行动',exact=True).wait_for(timeout=90000)
+        assert not page.evaluate("testAudio.some(a=>a.src.includes('briefing.mp3')&&!a.paused)")
+        page.get_by_text('开始行动',exact=True).click()
         page.get_by_text('跳过运镜',exact=True).wait_for(timeout=90000)
-        if policy=='user-gesture-required':
-            page.get_by_text('开启声音',exact=True).wait_for(timeout=TIMEOUT)
-            assert not page.evaluate("testAudio.some(a=>a.src.includes('briefing.mp3')&&!a.paused)")
-            page.get_by_text('开启声音',exact=True).click()
         # If the slow software renderer lets the 16 s intro finish before this
         # check, currentTime > 0 still proves the voice clip played.
         page.wait_for_function(

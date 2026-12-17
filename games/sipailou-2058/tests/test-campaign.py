@@ -17,7 +17,7 @@ with sync_playwright() as pw:
             script = script.replace("raf=requestAnimationFrame(frame)", "window.step=frame")
             script = script.replace("game.draw()", "void 0")
         else:
-            script = script.replace(" return {tick,start:()=>start(0,0,0,0),unlockAudio(){", """
+            script = script.replace(" return {tick,start:()=>start(0,0,0,0),", """
  window.checkScore=()=>{
   const previous=audio.scene,levels=[]
   audio.scene=(count,phase,inside)=>{levels.push([count,phase,inside]);previous(count,phase,inside)}
@@ -121,12 +121,13 @@ with sync_playwright() as pw:
   if(!e&&(portals.length||stage===4||stage<=1||stage===2&&enemies.length))keys.add('KeyW')
   yaw=Math.atan2(pos.x-goal.x,pos.z-goal.z)
  }
- return {tick,start:()=>start(0,0,0,0),unlockAudio(){""")
+ return {tick,start:()=>start(0,0,0,0),""")
         route.fulfill(response=response, body=script)
     page.route("**/games/sipailou-2058/index.js", intercept)
     page.route("**/games/sipailou-2058/campaign.js", intercept)
     page.goto(url + "#/games/sipailou-2058")
     page.wait_for_selector("canvas[data-hall=ready][data-gate=ready][data-swarm=\"4\"]")
+    page.evaluate("document.getElementById('launchStart').click()")
     page.evaluate("window.clock=0")
     def advance(frames):
         return page.evaluate("n=>{while(n--)step(clock+=40);return status2058()}", frames)
@@ -192,6 +193,7 @@ with sync_playwright() as pw:
     print("West portal → playing field")
     page.reload()
     page.wait_for_selector("canvas[data-hall=ready][data-gate=ready][data-swarm=\"4\"]")
+    page.evaluate("document.getElementById('launchStart').click()")
     page.evaluate("window.clock=0")
     previous_best = float("inf")
     for branch in (2, 3):

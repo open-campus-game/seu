@@ -42,7 +42,7 @@
   scripts/audio/generate-battle-radio.py 记录生成方式。生成时的服务条款及
   再分发范围待核实。
 
-四牌楼：失控的装甲
+失控的装甲
   野牛与灰狼车辆模型、Blender 设计工程与生成脚本（bison.blend、wolf.blend、
   motion.py、build.py）为本项目原创内容，位于 games/campus-armor/，
   随项目采用 MIT License 授权。

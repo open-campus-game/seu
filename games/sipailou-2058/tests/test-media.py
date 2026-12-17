@@ -28,6 +28,7 @@ with sync_playwright() as pw:
         page.click('.browse')
     page.locator('.hub-entry[data-route="#/games/sipailou-2058"]:visible').first.click()
     page.wait_for_selector('canvas[data-gate=ready][data-hall=ready][data-swarm="4"][data-flagship=baked][data-props="3"][data-lamps=ready][data-crystal=ready]',timeout=90000)
+    page.locator('#launchStart').click()
     page.keyboard.press('KeyP')
     page.wait_for_function("!document.getElementById('shade').hidden")
     page.locator('#sheet').get_by_text('操作与设置').click()

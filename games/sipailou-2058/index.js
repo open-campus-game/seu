@@ -16,6 +16,7 @@ const template = `
  <button class="touch" id="fire">射击</button><button class="touch" id="swap" aria-label="切换装备">⇄</button>
  <div id="wheel" hidden></div>
 </section>
+<section id="launch" hidden><div class="launch-card"><h1>四牌楼 2058</h1><button id="launchStart">开始行动</button></div></section>
 <section id="shade" hidden><div id="sheet"></div></section>
 <dialog id="archive" aria-labelledby="assetName">
  <div class="assetHead"><small></small><button data-close aria-label="关闭图鉴">×</button></div>
@@ -146,9 +147,9 @@ export function mount(ctx){
  const onVis=()=>{if(document.hidden)resetInput()}
  document.addEventListener('visibilitychange',onVis)
  window.dispatchEvent(new Event('campus-ready'))
- game.start()
- const unlock=()=>{game.unlockAudio()}
- addEventListener('pointerdown',unlock);addEventListener('touchstart',unlock,{passive:true});addEventListener('touchend',unlock,{passive:true});addEventListener('mousedown',unlock);addEventListener('keydown',unlock)
+ const launch=$('#launch')
+ $('#launchStart').onclick=()=>{launch.hidden=true;game.start()}
+ launch.hidden=false
  raf=requestAnimationFrame(frame)
  return {unmount(){
   cancelAnimationFrame(raf)
@@ -156,7 +157,6 @@ export function mount(ctx){
   removeEventListener('resize',resize)
   for(const type of ['pointerup','pointercancel'])removeEventListener(type,onUpStick,true)
   removeEventListener('pagehide',resetInput);removeEventListener('blur',resetInput)
-  removeEventListener('touchend',unlock);removeEventListener('touchstart',unlock);removeEventListener('mousedown',unlock);removeEventListener('pointerdown',unlock);removeEventListener('keydown',unlock)
   removeEventListener('keyup',onKeyUp)
   document.removeEventListener('visibilitychange',onVis)
   document.body.classList.remove('battle','mirror')

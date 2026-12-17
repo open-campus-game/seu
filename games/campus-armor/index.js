@@ -2,7 +2,7 @@ import { insideBay } from './station.js'
 import { score } from './score.js'
 import { chapters, mission, unlock, unlocked } from './campaign.js'
 import { comms } from './comms.js'
-import { takeAudio, onWeChatAudioReady } from '../../utils/game-audio.js'
+import { takeAudio } from '../../utils/game-audio.js'
 import { buildingDamage } from './damage.js'
 import { battlefield } from './combat.js'
 import { vehicleSpace, pursue, delta } from './driving.js'
@@ -15,7 +15,7 @@ import { takeIntroAudio } from './intro-audio.js'
 import { level } from '../../utils/quality.js'
 import { buildCampusWorld } from '../../campus-common/world.js'
 
-const template = `<div class="armor"><canvas></canvas><div class="top"><div class="objective"><span>四牌楼：失控的装甲</span><small class="status">正在准备车辆…</small></div><div class="actions"><button class="sound-unlock" hidden>开启声音</button><button class="music-toggle" aria-pressed="true">音乐：开</button><button class="resume-chapter" hidden></button><button class="pause" hidden>暂停</button><button class="exit">返回首页</button></div></div><div class="cross" hidden><span></span></div><div class="targets" aria-hidden="true"></div><div class="subtitle" hidden></div><div class="info" hidden>装甲 <b class="hp">100</b>　 /　 炮弹 <b class="reload">就绪</b><br><small>WASD 驾驶 · Q/E 或拖动瞄准 · 空格开火</small></div><div class="mobile" hidden><div class="stick" aria-label="驾驶摇杆"><i></i></div><div class="aim"><button data-key="KeyQ">炮塔 ←</button><button data-key="Space">开火</button><button data-key="KeyE">炮塔 →</button></div></div><div class="guide"><div class="nav" hidden></div><div class="progress" hidden><i></i></div></div><div class="transmission" hidden></div><div class="overlay" hidden><div class="panel"><h1>四牌楼：失控的装甲</h1><p class="message">正在准备车辆…</p><button class="primary start" hidden disabled>继续</button><button class="back">返回首页</button><div class="chapters" hidden></div></div></div></div>`
+const template = `<div class="armor"><canvas></canvas><div class="top"><div class="objective"><span>失控的装甲</span><small class="status">正在准备车辆…</small></div><div class="actions"><button class="sound-unlock" hidden>开启声音</button><button class="music-toggle" aria-pressed="true">音乐：开</button><button class="resume-chapter" hidden></button><button class="pause" hidden>暂停</button><button class="exit">返回首页</button></div></div><div class="cross" hidden><span></span></div><div class="targets" aria-hidden="true"></div><div class="subtitle" hidden></div><div class="info" hidden>装甲 <b class="hp">100</b>　 /　 炮弹 <b class="reload">就绪</b><br><small>WASD 驾驶 · Q/E 或拖动瞄准 · 空格开火</small></div><div class="mobile" hidden><div class="stick" aria-label="驾驶摇杆"><i></i></div><div class="aim"><button data-key="KeyQ">炮塔 ←</button><button data-key="Space">开火</button><button data-key="KeyE">炮塔 →</button></div></div><div class="guide"><div class="nav" hidden></div><div class="progress" hidden><i></i></div></div><div class="transmission" hidden></div><div class="overlay" hidden><div class="panel"><h1>失控的装甲</h1><p class="message">正在准备车辆…</p><button class="primary start" hidden disabled>继续</button><button class="back">返回首页</button><div class="chapters" hidden></div></div></div><div class="gate" hidden><div class="panel gate-panel"><h1>失控的装甲</h1><button class="primary gate-start">开始行动</button></div></div></div>`
 const BASE = './games/campus-armor/'
 const SPAWN = { x: 0, z: 110, yaw: 0 }
 const STORY_ENDS = [2.2, 4.4, 6.4],
@@ -33,6 +33,7 @@ export function mount({ container, navigate }) {
     root = q('.armor'),
     canvas = q('canvas'),
     overlay = q('.overlay'),
+    gate = q('.gate'),
     message = q('.message'),
     start = q('.start')
   const style = document.createElement('link')
@@ -99,8 +100,7 @@ export function mount({ container, navigate }) {
     player,
     enemyModels = [],
     audio = null,
-    mix = null,
-    stopWeChatAudio = null
+    mix = null
   const ENEMY_START = chapters[0].enemies
   let stage = 0,
     highest = unlocked()
@@ -307,8 +307,6 @@ export function mount({ container, navigate }) {
     if (state === 'play' && musicEnabled && music?.paused) playMusic(0.3)
   }
   root.addEventListener('click', retrySound, { signal })
-  root.addEventListener('mousedown', retrySound, { signal })
-  root.addEventListener('touchstart', retrySound, { signal, passive: true })
   root.addEventListener('touchend', retrySound, { signal, passive: true })
   root.addEventListener('pointerdown', retrySound, { signal })
   function soundReady() {
@@ -420,39 +418,6 @@ export function mount({ container, navigate }) {
       if (intro >= MUSIC_START) playMusic(0.3)
     } else if (state === 'play') playMusic(0.3)
   }
-  function waitForWeChatAudio() {
-    stopWeChatAudio?.()
-    stopWeChatAudio = onWeChatAudioReady(() => {
-      if (!alive) return
-      if (state === 'loading') {
-        soundReady()
-        if (openingTrack.paused && !openingTrack.ended)
-          openingTrack
-            .play()
-            .then(() => {
-              if (!alive) return
-              openingTrack.pause()
-              openingTrack.currentTime = 0
-              soundUnlocked = true
-              q('.sound-unlock').hidden = true
-              if (state === 'intro') playBriefing()
-              else if (state === 'play') playMusic(0.3)
-            })
-            .catch(() => {})
-        return
-      }
-      if (state === 'intro') {
-        soundReady()
-        playBriefing()
-        if (intro >= MUSIC_START) playMusic(0.3)
-      } else if (state === 'play') {
-        soundReady()
-        playMusic(0.3)
-        voice.retry()
-      }
-    })
-  }
-  waitForWeChatAudio()
   q('.music-toggle').onclick = () => {
     musicEnabled = !musicEnabled
     try {
@@ -553,10 +518,28 @@ export function mount({ container, navigate }) {
     start.textContent = '继续行动'
     start.onclick = begin
   }
+  function showGate() {
+    state = 'gate'
+    intro = 0
+    root.classList.add('gated')
+    root.classList.remove('cinematic')
+    gate.hidden = false
+    overlay.hidden = true
+    q('.subtitle').hidden = true
+    q('.sound-unlock').hidden = true
+    introVehicles.forEach((v) => (v.visible = true))
+    camera.position.set(126, 66, 140)
+    camera.lookAt(-1, 12, 0)
+  }
+  q('.gate-start').onclick = () => {
+    soundReady()
+    gate.hidden = true
+    root.classList.remove('gated')
+    startIntro()
+  }
   function startIntro() {
     introVehicles.forEach((v) => (v.visible = true))
     state = 'intro'
-    waitForWeChatAudio()
     intro = 0
     introMusicQueued = false
     overlay.hidden = true
@@ -564,11 +547,11 @@ export function mount({ container, navigate }) {
     root.classList.add('cinematic')
     status('开场运镜 · 按 Esc 跳过')
     q('.sound-unlock').hidden = true
+    playBriefing()
     if (preparedIntro)
       preparedIntro.ready.then(() => {
-        if (alive && state === 'intro') playBriefing()
+        if (alive && state === 'intro' && radio?.paused && !radio.ended) playBriefing()
       })
-    else playBriefing()
     q('.exit').textContent = '跳过运镜'
     q('.exit').onclick = begin
     if (highest) {
@@ -883,7 +866,7 @@ export function mount({ container, navigate }) {
         introVehicles.push(m)
       }
       start.disabled = false
-      startIntro()
+      showGate()
     })
     .catch((err) => {
       console.error(err)
@@ -948,7 +931,7 @@ export function mount({ container, navigate }) {
         camera.lookAt(player.position.x, 2, player.position.z)
       }
       if (intro >= TITLE_START) {
-        el.textContent = '四牌楼\n失控的装甲'
+        el.textContent = '失控的装甲'
         el.classList.add('title')
         el.style.opacity = String(
           Math.max(0, Math.min(1, (intro - TITLE_START) / 0.25, (INTRO_END - intro) / 0.25)),
@@ -1166,7 +1149,6 @@ export function mount({ container, navigate }) {
   return {
     unmount() {
       alive = false
-      stopWeChatAudio?.()
       cancelAnimationFrame(frame)
       controller.abort()
       resizeObserver.disconnect()

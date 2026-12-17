@@ -47,6 +47,7 @@ with sync_playwright() as pw:
         route.fulfill(response=response,body=src)
     page.route('**/games/campus-armor/index.js',instrument)
     page.goto(os.getenv('GAME_URL','http://127.0.0.1:8769/')+'#/games/campus-armor')
+    page.get_by_text('开始行动',exact=True).tap(timeout=90000)
     page.get_by_text('跳过运镜',exact=True).tap(timeout=90000)
     ev=page.evaluate
 

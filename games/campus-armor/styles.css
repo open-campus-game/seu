@@ -423,20 +423,32 @@
 .armor .sound-unlock {
   border-color: #efc783;
   color: #ffdd9f;
-  animation: armor-audio-prompt 1.5s ease-in-out infinite;
 }
-@keyframes armor-audio-prompt {
-  50% {
-    background: #5a3d17;
-    box-shadow:
-      0 0 0 3px #efc78355,
-      0 0 14px #efc78388;
-  }
+.armor.gated .top {
+  visibility: hidden;
 }
-@media (prefers-reduced-motion: reduce) {
-  .armor .sound-unlock {
-    animation: none;
-  }
+.armor .gate {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  background: radial-gradient(ellipse at 50% 42%, #17252866, #060d11d9 74%);
+  backdrop-filter: blur(10px) saturate(0.8);
+  -webkit-backdrop-filter: blur(10px) saturate(0.8);
+}
+.armor .gate .panel {
+  width: min(440px, 100%);
+  text-align: center;
+}
+.armor .gate-start {
+  width: 100%;
+  min-height: 56px;
+  margin: 20px 0 0;
+  padding: 14px 24px;
+  font-size: 18px;
+  letter-spacing: 0.12em;
 }
 .armor .panel h1 {
   font-family: 'Songti SC', STSong, serif;

@@ -106,7 +106,7 @@
 | 共享校园内容包 | `campus-common/` | 几何、建筑、场地、材质、礼堂与场景组装 `world.js`、碰撞与地面查询；另有 `assets/` 与 `campus-common/blender/` |
 | 通用纯工具 | `utils/` | `storage.js`、`stability.js`、`quality.js`、`surface-detail.js` |
 | 第一等主模块 | `campus-walking/` | 漫步东南大学：代码、`assets/`、独立渲染器、主循环、漫游交互、校园图、建筑志、音频、样式与设置 |
-| 游戏模块 | `games/sipailou-2058/` | 决战四牌楼：2058：完整包（代码、`assets/`、`campus-common/blender/`、README、credits），独立渲染、战役、音频与设置 |
+| 游戏模块 | `games/sipailou-2058/` | 四牌楼 2058：完整包（代码、`assets/`、`campus-common/blender/`、README、credits），独立渲染、战役、音频与设置 |
 | 资产 | 各包内 `assets/` | 共享模型、主模块音频与截图、游戏模型 / 音频 / 截图 |
 | 资源 | `vendor/`、各包内 `campus-common/blender/`、`scripts/blender/` | Three.js 本地副本、Blender 源工程与共享工具 |
 | 模块工具与测试 | 各包内 `tools/`、`tests/` | 模块专属脚本与回归测试，随所属包维护 |

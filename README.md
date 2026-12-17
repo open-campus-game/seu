@@ -23,13 +23,13 @@
 
 ### 校园游戏
 
-#### [决战四牌楼：2058](https://open-campus-game.github.io/seu/#/games/sipailou-2058)
+#### [四牌楼 2058](https://open-campus-game.github.io/seu/#/games/sipailou-2058)
 
 - 约 5 分钟的第一人称科幻战役：从南大门出发，经梧桐道进入前工院与西操场两条支线，收集两枚钟芯后登上大礼堂舞台迎战「黑钟」。
 - 三件装备、多种敌人与三阶段终战；支持键鼠、纯键盘与手机横屏，带分段重试、图鉴、画质分级与独立音量设置。
 - 完整设计见[四牌楼 2058 设计文档](games/sipailou-2058/README.md)。
 
-#### [四牌楼：失控的装甲](https://open-campus-game.github.io/seu/#/games/campus-armor)
+#### [失控的装甲](https://open-campus-game.github.io/seu/#/games/campus-armor)
 
 - 四段连续第三人称装甲战役。驾驶野牛守住大礼堂，在西操场救援灰狼，护送它归队，最后到南门对接解除封控，途中不弹关卡菜单。
 - 开场运镜与对讲字幕、可移动并还击的敌车、灰狼蓝色双箭头识别标记、南门对接区、炮塔瞄准与可破坏砖墙；支持键鼠和手机触屏，带章节选择、检查点、战损表现、原创分轨配乐与音乐开关。

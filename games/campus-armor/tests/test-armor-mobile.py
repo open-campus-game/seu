@@ -9,6 +9,7 @@ with sync_playwright() as pw:
     errors = []
     page.on('pageerror', lambda error: errors.append(str(error)))
     page.goto(os.environ.get('GAME_URL','http://127.0.0.1:8769/')+'#/games/campus-armor')
+    page.get_by_text('开始行动',exact=True).tap(timeout=90000)
     page.get_by_text('跳过运镜',exact=True).tap(timeout=90000)
     for width,height in [(320,640),(390,844),(667,375),(844,390)]:
         page.set_viewport_size(dict(width=width,height=height))

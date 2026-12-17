@@ -37,6 +37,8 @@ with sync_playwright() as pw:
         route.fulfill(response=response,body=source)
     page.route('**/games/campus-armor/index.js',instrument)
     page.goto(url+'#/games/campus-armor')
+    page.get_by_text('开始行动',exact=True).wait_for(timeout=90000)
+    page.get_by_text('开始行动',exact=True).click()
     page.get_by_text('跳过运镜',exact=True).wait_for(timeout=90000)
     assert page.locator('.overlay').is_hidden()
     # The cinematic hides vehicles on its final shot, so only the staged count
@@ -122,6 +124,9 @@ with sync_playwright() as pw:
     # A launcher click unlocks the opening briefing voice before the module loads.
     page.click('.browse')
     page.locator('dialog [data-route="#/games/campus-armor"]').click()
+    page.get_by_text('开始行动',exact=True).wait_for(timeout=90000)
+    assert not page.evaluate("testAudio.filter(a=>a.src.includes('briefing.mp3')).some(a=>!a.paused)")
+    page.get_by_text('开始行动',exact=True).click()
     page.get_by_text('跳过运镜',exact=True).wait_for(timeout=90000)
     page.wait_for_function("testAudio.filter(a=>a.src.includes('briefing.mp3')).some(a=>!a.paused)")
     assert page.locator('.overlay').is_hidden()
