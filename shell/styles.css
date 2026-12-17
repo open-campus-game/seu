@@ -35,12 +35,8 @@ html,body{margin:0;height:100%;background:#06111b;color:#f2f6f3;font:15px/1.6 sy
  clip-path:polygon(0 0,90% 0,100% 12%,100% 94%,95% 100%,0 100%);
 }
 @keyframes cover-in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
-.hub-tag{
- display:inline-block;font:600 11px ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:2px;color:#ffc575;
- border-left:4px solid #ff983c;padding-left:12px;margin-bottom:2vh;text-shadow:0 1px 6px #071221;
-}
 .hub h1{
- margin:0 0 2.2vh;font:900 clamp(38px,min(4.9vw,8.2vh),76px)/1.02 system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;
+ margin:0 0 3.2vh;font:900 clamp(38px,min(4.9vw,8.2vh),76px)/1.02 system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;
  letter-spacing:-.05em;filter:drop-shadow(0 3px 0 #293f4c) drop-shadow(0 7px 12px #020916c4);
  color:#f5fbff;
 }
@@ -59,7 +55,6 @@ html,body{margin:0;height:100%;background:#06111b;color:#f2f6f3;font:15px/1.6 sy
  display:block;font:italic 900 1.24em/.92 Arial,Helvetica,sans-serif;letter-spacing:-.065em;
  color:#8ef9ef;padding-right:.12em;margin-top:.04em;
 }
-.hub-lead{margin:0 0 2.6vh;color:#cfdee6;line-height:1.85;font-size:clamp(13px,1.25vw,15px);text-shadow:0 1px 5px #000b;max-width:35em}
 .hub-entries{display:grid;gap:10px;width:min(100%,510px)}
 .hub-entry{
  display:flex;align-items:center;gap:14px;width:100%;min-height:68px;padding:12px 18px 12px 20px;
@@ -93,12 +88,6 @@ html,body{margin:0;height:100%;background:#06111b;color:#f2f6f3;font:15px/1.6 sy
 .hub-entry-main .hub-entry-sub{color:#12414b;opacity:.85}
 .hub-entry-go{margin-left:auto;display:flex;align-items:center;gap:8px;flex:none;font:700 11px ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:1.2px;color:#b9e8ea}
 .hub-entry-go i{font-style:normal;font-size:14px;line-height:1}
-.hub-more{margin:12px 0 0 2px;font:600 11px ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.5px}
-.hub-more a{color:#8fb3c0;text-decoration:none}
-.hub-more a:hover,.hub-more a:focus-visible{color:#a3f4ee;text-decoration:underline}
-.hub-utility{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:18px;font:600 11px ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:1px}
-.hub-utility a{color:#bdd3de;text-decoration:none;text-shadow:0 1px 4px #000a}
-.hub-utility a:hover,.hub-utility a:focus-visible{color:#ffca79}
 @media(max-width:900px){
  .hub-bg{background-position:64% center;filter:saturate(.88) brightness(.8)}
  .hub-cover{width:min(660px,86vw);padding:24px 24px 22px 20px}
@@ -112,11 +101,8 @@ html,body{margin:0;height:100%;background:#06111b;color:#f2f6f3;font:15px/1.6 sy
  .hub-edition.top{top:calc(14px + env(safe-area-inset-top));left:16px;font-size:9px;letter-spacing:1px}
  .hub-cover{width:100%;margin:0;padding:130px 16px calc(24px + env(safe-area-inset-bottom))}
  .hub-cover::before{inset:118px -8px 4px -8px;background:linear-gradient(180deg,#0a1723c4,#07121dc9);border-left:0;border-top:2px solid #9aacae66;clip-path:none}
- .hub-tag{font-size:9px;letter-spacing:1.2px;margin-bottom:10px}
  .hub h1{font-size:clamp(32px,10.4vw,46px);margin-bottom:12px}
  .hub h1 em{font-size:1.16em}
- .hub-lead{font-size:12px;line-height:1.7;margin-bottom:16px}
- .hub-lead br{display:none}
  .hub-entries{gap:8px;width:100%}
  .hub-entry{min-height:58px;padding:10px 12px;gap:10px}
  .hub-entry-thumb{width:64px;height:40px}
@@ -124,17 +110,12 @@ html,body{margin:0;height:100%;background:#06111b;color:#f2f6f3;font:15px/1.6 sy
  .hub-entry-sub{font-size:10px;max-width:52vw}
  .hub-entry-go{font-size:10px;letter-spacing:.5px}
  .hub-entry-go i{font-size:12px}
- .hub-more{margin-top:10px}
- .hub-utility{margin-top:12px;gap:6px 14px;font-size:10px}
 }
 @media(max-height:560px) and (min-width:701px){
  .hub-cover{padding-top:16px;padding-bottom:16px}
  .hub h1{font-size:clamp(30px,6.2vh,48px);margin-bottom:8px}
- .hub-tag{margin-bottom:8px}
- .hub-lead{margin-bottom:12px;line-height:1.55}
  .hub-entry{min-height:54px;padding-top:7px;padding-bottom:7px}
  .hub-entry-thumb{width:76px;height:44px}
- .hub-more,.hub-utility{margin-top:8px}
  .hub-edition.lower{display:none}
 }
 @media(prefers-reduced-motion:reduce){
@@ -169,7 +150,6 @@ html,body{margin:0;height:100%;background:#06111b;color:#f2f6f3;font:15px/1.6 sy
 .boot-foot{display:flex;justify-content:space-between;gap:16px;color:#7f9eab;letter-spacing:2.4px}
 .boot-main{position:relative;width:min(620px,88vw);padding:6px 0 6px 24px;border-left:2px solid #84efe75c}
 .boot-main::before{content:"";position:absolute;left:-2px;top:0;width:2px;height:clamp(34px,5vh,54px);background:#ffb451}
-.boot-tag{display:inline-block;font:600 10px ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:2px;color:#ffc575;margin-bottom:14px}
 .boot-mark{
  font:900 clamp(30px,min(4.2vw,7.4vh),60px)/1.04 system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;
  letter-spacing:-.05em;color:#f4fafc;
@@ -207,7 +187,6 @@ html,body{margin:0;height:100%;background:#06111b;color:#f2f6f3;font:15px/1.6 sy
 @media(max-height:430px){
  #boot{padding-top:12px;padding-bottom:12px}
  .boot-mark{font-size:clamp(24px,6.4vh,38px)}
- .boot-tag{margin-bottom:8px}
  .boot-status{margin-top:10px}
  .boot-foot{display:none}
 }

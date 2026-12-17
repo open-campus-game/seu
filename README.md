@@ -2,7 +2,7 @@
 
 **AI Open World Campus · SEU** ｜ 四牌楼校区 ｜ 所属组织：[AI开放世界校园 open-campus-game](https://github.com/open-campus-game)
 
-「AI开放世界校园」不是单纯的校园景观项目，而是一个以真实还原的校园布局与建筑为底座、由 AI 深度参与构建的 3D 开放世界平台。本仓库是其中的**东南大学四牌楼校区**项目：纯静态网页、无需安装、浏览器打开即可漫步，游戏作为独立可插拔模块附加在校园之上，并欢迎社区持续扩展新的玩法与内容。
+「AI开放世界校园」是一个以真实校园布局与建筑为底座、由 AI 参与构建的 3D 开放世界项目。本仓库是其中的**东南大学四牌楼校区**：纯静态网页、无需安装，浏览器打开即可漫步，也可以进入附加在校园上的独立游戏模块。
 
 [🎮 在线试玩](https://open-campus-game.github.io/seu/) · [🚶 直接漫步](https://open-campus-game.github.io/seu/#/walk) · [🏛️ 大礼堂](https://open-campus-game.github.io/seu/#/walk/hall) · [🌳 校园俯瞰](https://open-campus-game.github.io/seu/#/walk/overview)
 
