@@ -123,7 +123,7 @@
 - **音轨组织**：`audio/` 中保存 `advance`、`assault`、`siege`、`overdrive`、`rain` 与漫游 `campus` 等分轨，五轨共同起播并依据战斗强度与室内外状态淡入淡出。
 - **广播与配音**：南门、大礼堂、前工院、西操场各有校园广播；战役与漫游使用短句中文合成配音，带电台收发声；广播播放时配乐降至约 72% 音量。
 - **空间与脚步**：不同地面脚步声、室内外混响差异、引擎远近与飞越声像；礼堂钟声作为剧情信号保留。
-- **试听与生成**：音频生成脚本位于 `scripts/`（如 `score.py`、`siege.py`、`radio.py`），独立音量设置随站点保存。
+- **音频生成**：音频生成脚本位于 `scripts/`（`siege.py`、`campus.py`、`score.py`、`radio.py`），独立音量设置随站点保存。
 
 ## 七、性能与发布
 
@@ -147,7 +147,7 @@
 
 ## 九、制作与复现
 
-- **敌人与装备导出**：在 Blender 中编辑对应 `.blend` 后执行 `blender -b blender/<name>.blend --python-exit-code 1 -P blender/export-model.py`；批量生成脚本（如 `blender/armada.py`、`blender/field.py`、`blender/swarm.py`）会覆盖工程，手改后应使用单件导出。
+- **敌人与装备导出**：在 Blender 中编辑对应 `.blend` 后执行 `blender -b blender/<name>.blend --python-exit-code 1 -P blender/export-model.py`；批量生成脚本（如 `blender/armada.py`、`blender/field.py`、`blender/props.py`、`blender/crystal.py`、`blender/repair-room.py`）会覆盖对应工程，手改后应使用单件导出。
 - **远景模型**：运行 `blender -b --disable-autoexec --python-exit-code 1 -P blender/distance.py` 更新 `models/distant-units.glb`。
-- **音频**：`scripts/score.py` 生成分轨，`scripts/radio.py` 生成广播；`scripts/test-media.py` 检查加载、解码、静音问题与暂停逻辑。
+- **音频**：`scripts/siege.py` 生成四条战斗分轨，`scripts/campus.py` 生成漫游配乐，`scripts/score.py` 生成环境雨声，`scripts/radio.py` 生成校园广播；`scripts/test-media.py` 检查加载、解码、静音问题与暂停逻辑。
 - **回归测试**：`python3 scripts/test-campaign.py`（需本地服务器、Chrome 与 Python Playwright），检查进门、开火、暂停、失败重试与两种支线顺序；`python3 scripts/test-performance.py` 统计渲染工作量。

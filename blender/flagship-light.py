@@ -1,4 +1,4 @@
-"""Bake a single UV light atlas and render a standalone Cycles view of the ship."""
+"""Bake a single UV light atlas for the flagship."""
 from pathlib import Path
 import bpy,math
 from mathutils import Vector
@@ -53,16 +53,3 @@ scene.render.image_settings.file_format='JPEG'
 scene.render.image_settings.quality=94
 atlas.save_render(str(root/'models/black-flagship-light.jpg'),scene=scene)
 print('Baked light atlas',flush=True)
-scene.view_settings.view_transform='AgX'
-scene.view_settings.look='AgX - Medium High Contrast'
-scene.view_settings.exposure=.25
-scene.cycles.samples=16
-scene.render.resolution_x=1440
-scene.render.resolution_y=820
-scene.render.resolution_percentage=100
-bpy.ops.object.camera_add(location=(3.28,-8.15,-2.87))
-scene.camera=bpy.context.object
-point(scene.camera)
-scene.camera.data.lens=58
-scene.render.filepath=str(root/'docs/views/flagship-cycles.jpg')
-bpy.ops.render.render(write_still=True)
