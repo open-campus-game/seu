@@ -4,9 +4,28 @@ import {renderHub} from './hub.js'
 
 const boot=document.getElementById('boot'),app=document.getElementById('app')
 let current=null,loadToken=0
-function hideBoot(){if(boot)boot.hidden=true}
+let bootTimer=0
+function hideBoot(){
+ if(!boot||boot.hidden)return
+ boot.classList.add('is-done')
+ clearTimeout(bootTimer)
+ bootTimer=setTimeout(()=>{boot.hidden=true;boot.classList.remove('is-done')},420)
+}
+function showBoot(text){
+ if(!boot)return
+ clearTimeout(bootTimer)
+ boot.hidden=false;boot.classList.remove('is-done');boot.classList.remove('is-error')
+ boot.querySelector('#loading').textContent=text
+ boot.querySelector('progress').hidden=false
+ boot.querySelector('button').hidden=true
+}
 function showError(message){
- if(boot){boot.hidden=false;boot.querySelector('#loading').textContent=message;boot.querySelector('progress').hidden=true;boot.querySelector('button').hidden=false}
+ if(boot){
+  showBoot(message)
+  boot.classList.add('is-error')
+  boot.querySelector('progress').hidden=true
+  boot.querySelector('button').hidden=false
+ }
 }
 function navigate(hash){
  if(location.hash===hash){render()}
@@ -27,7 +46,7 @@ async function render(){
  const mod=findModule(route.name==='campus-walking'?'campus-walking':route.id)
  if(!mod){renderHub(app,navigate);hideBoot();return}
  document.title=`${mod.title} · AI开放世界校园`
- if(boot){boot.hidden=false;boot.querySelector('#loading').textContent=`正在载入「${mod.title}」…`;boot.querySelector('progress').hidden=false;boot.querySelector('button').hidden=true}
+ showBoot(`正在载入「${mod.title}」…`)
  const container=document.createElement('div');container.className='module-root';app.append(container)
  try{
   const entry=await mod.load()
