@@ -31,8 +31,24 @@
   此说明也适用于 shell/hub-hero.jpg 和 2058 的 assets/images/home.jpg
   等截图中的字牌部分。
 
-  校园漫游及 2058 的 assets/audio/pa-*.mp3 为项目文案的合成广播。
+  校园漫游的 assets/audio/pa-*.mp3 为项目文案的合成广播。
   scripts/radio.py 使用 MiniMax speech-2.8-hd 的普通话 Male_Announcer
-  音色，经剪辑、滤波、压缩及响度调整。仓库未附生成时的服务授权凭证，
-  需按当时的账户和服务条款核实再分发范围，不将音色或模型作为项目授权内容。
+  音色，经剪辑、滤波、压缩及响度调整。生成时服务条款与再分发范围待核实。
   https://platform.minimaxi.com/
+
+  四牌楼 2058 的 assets/audio/pa-*.mp3 使用 Gemini 3.8 Flash TTS、
+  Charon 音色，经 Rone 代理生成，后期加入滤波与压缩。
+  scripts/generate-battle-radio.py 记录生成方式。生成时的服务条款及
+  再分发范围待核实。
+
+四牌楼：失控的装甲
+  野牛与灰狼模型移植自项目 steel-frontier 的 assets/bison.glb 和 wolf.glb，
+  原项目提供 Blender 生成脚本，已存入 games/campus-armor/blender/。
+  原项目模型未附明确许可文件，公开再分发前仍需维护者确认授权。
+  battle.mp3 由 scripts/armor-score.py 混合本项目 2058 战斗分轨。
+  sound.js、effects.js 和 belt.js 改编自同作者的 steel-frontier，
+  再分发授权待维护者确认。
+  briefing.mp3 使用 Gemini 3.8 Flash TTS 经 Rone 代理生成，Charon 音色，
+  使用项目文案并经过滤波、压缩和开关麦音效处理。生成时的服务条款及再分发范围待核实。
+  intro.mp3 从同作者的 steel-frontier/march-score.js 离线渲染，
+  源文件保存在 games/campus-armor/intro-score.js，再分发授权待维护者确认。

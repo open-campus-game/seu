@@ -49,3 +49,5 @@ jobs:
           curl --retry 8 --retry-connrefused --retry-delay 1 -fsS "$GAME_URL" -o /dev/null
           python scripts/test-hub.py
           python scripts/test-media.py
+          python scripts/test-armor.py
+          python scripts/test-armor-autoplay.py

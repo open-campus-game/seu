@@ -1,0 +1,31 @@
+.armor{position:fixed;inset:0;background:#111a1b;color:#f5ead2;font:15px/1.5 system-ui,sans-serif;overflow:hidden;touch-action:none}.armor canvas{width:100%;height:100%;display:block}.armor button{font:inherit;color:inherit;background:#1a2927e8;border:1px solid #c8c2a1;border-radius:3px;min-height:44px;padding:8px 16px;cursor:pointer}.armor button:focus-visible{outline:3px solid #f7c875}.armor .top{position:absolute;inset:16px 18px auto;display:flex;justify-content:space-between;gap:10px;pointer-events:none}.armor .top>*{pointer-events:auto}.armor .actions{display:flex;gap:6px;align-items:start}.armor .music-toggle[aria-pressed=false]{opacity:.65}.armor .objective{background:#172322de;padding:9px 15px;border-left:3px solid #e7bb75;max-width:70%}.armor .objective small{display:block;color:#d6c4a2}.armor .cross{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-size:32px;color:#fff2d0;text-shadow:0 1px 3px black;pointer-events:none}.armor .info{position:absolute;bottom:18px;left:18px;background:#172322db;padding:8px 14px}.armor .overlay{position:absolute;inset:0;background:#101a1ad9;display:grid;place-items:center;padding:24px}.armor .panel{width:min(480px,100%);border-top:3px solid #e5ba78;background:#182624ef;padding:clamp(18px,4vw,34px);box-shadow:0 15px 60px #0008}.armor h1{font:700 clamp(28px,5vw,44px) Georgia,serif;margin:0 0 12px}.armor p{color:#d5dbcf}.armor .panel button{margin:8px 8px 0 0}.armor .primary{background:#e4bb7d;color:#1e2823;border-color:#f2d4a3;font-weight:700}.armor .mobile{position:absolute;inset:auto 14px 14px;display:none;justify-content:space-between;align-items:end;gap:10px}.armor .mobile button{min-width:54px;background:#1d2b29bc;touch-action:none}.armor .move,.armor .aim{display:grid;grid-template-columns:repeat(3,1fr);gap:5px}.armor .move .up{grid-column:2}.armor .move .left{grid-column:1}.armor .aim{grid-template-columns:repeat(3,1fr)}.armor .subtitle{position:absolute;bottom:9%;left:50%;transform:translateX(-50%);width:min(85%,620px);text-align:center;text-shadow:0 2px 4px #000;background:#101c1bbb;padding:8px}.armor [hidden]{display:none!important}@media(pointer:coarse){.armor .mobile{display:flex}.armor .info{bottom:135px}.armor .subtitle{bottom:28%}.armor .objective{font-size:13px}.armor .top{inset:8px 8px auto}.armor .cross{top:50%}}@media(max-height:500px){.armor .panel{padding:14px}.armor h1{font-size:24px}.armor p{margin:6px 0}.armor .mobile button{min-height:40px;padding:4px 12px}.armor .info{bottom:100px}}
+
+/* Instrument panel inspired by the steel-frontier vehicle HUD. */
+.armor .objective{border:1px solid #e3bd7955;border-left:3px solid #e3bd79;background:linear-gradient(120deg,#1e2929ec,#10191cda);letter-spacing:.06em;box-shadow:0 3px 18px #0008}
+.armor .objective small{font:600 12px/1.6 ui-monospace,monospace;color:#efca87;letter-spacing:.04em}
+.armor .info{border-left:3px solid #d1b278;background:linear-gradient(120deg,#222c29ef,#121b1ae6);box-shadow:0 4px 20px #0008;letter-spacing:.08em}
+.armor .info b{color:#ffdc97;font-size:20px}
+.armor .cross{width:36px;height:36px;border:1px solid #f8e5b2;border-radius:50%;opacity:.9;box-shadow:0 0 6px #172021;pointer-events:none}
+.armor .cross:before,.armor .cross:after{content:"";position:absolute;background:#fff3c8;box-shadow:0 1px 3px #000}
+.armor .cross:before{left:50%;top:12px;width:1px;height:12px}.armor .cross:after{top:50%;left:12px;width:12px;height:1px}
+.armor .targets{position:absolute;inset:0;pointer-events:none}.armor .target{position:absolute;transform:translate(-50%,-100%);color:#ffad7e;text-shadow:0 1px 5px #000;font-size:12px;font-weight:700;white-space:nowrap}
+.armor .mobile button{border:1px solid #f6db9a9c;background:linear-gradient(#39443bd9,#1b2725e8);box-shadow:inset 0 1px #fff2,0 4px 14px #0008}
+.armor .mobile button[data-key="Space"]{background:linear-gradient(#a4532e,#5f2b20);border-color:#ffca8c;border-radius:50%;min-width:62px;min-height:62px;font-weight:700}
+.armor .mobile button:active{background:#bc814b;color:#16221d}
+
+.armor .stick{pointer-events:auto;width:clamp(105px,30vh,150px);aspect-ratio:1;border:2px solid #f3dcac99;border-radius:50%;background:radial-gradient(#17221d88 47%,#dbc49977 49%,#151e1cbb 52%);display:grid;place-items:center;touch-action:none}
+.armor .stick i{width:39%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 38% 28%,#efcf94,#8a7049);box-shadow:0 4px 12px #000a;pointer-events:none}
+@media(pointer:coarse){
+ .armor .info{top:66px;bottom:auto;left:8px;padding:6px 10px;font-size:12px}
+ .armor .info b{font-size:16px}
+ .armor .info small{display:none}
+}
+
+.armor.cinematic:after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(#08100ec9,transparent 25%,transparent 56%,#07100dc9)}
+.armor.cinematic .top,.armor.cinematic .subtitle{z-index:2}
+.armor.cinematic .objective{display:none}
+.armor.cinematic .top{justify-content:flex-end}
+.armor.cinematic .subtitle{bottom:15%;background:transparent;font:600 clamp(24px,3.4vw,48px)/1.45 "Songti SC",STSong,serif;letter-spacing:.12em;color:#f9efd8;text-shadow:0 2px 10px #000,0 0 25px #000}
+.armor .sound-unlock{border-color:#efc783;color:#ffdd9f}
+.armor .panel h1{font-family:"Songti SC",STSong,serif}
+@media(max-height:500px){.armor.cinematic .subtitle{bottom:13%;font-size:clamp(20px,4vw,30px)}}
