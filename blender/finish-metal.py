@@ -40,7 +40,7 @@ def finish(name,radius):
                 if d is not None:hit+=1-d/radius
             shade=max(.31,1-hit/len(samples)*.96)
             attr.data[i].color=(shade,shade,shade,1)
-    bpy.ops.export_scene.gltf(filepath=str(root/'models'/(name+'.glb')),export_format='GLB',
+    bpy.ops.export_scene.gltf(filepath=str(root/'assets/games/sipailou-2058/models'/(name+'.glb')),export_format='GLB',
         export_yup=True,export_vertex_color='ACTIVE',export_texcoords=True,export_apply=True)
 for name in ('field-swift','field-fan','field-comet','iron-guard','iron-rhino','night-owl'):
     if "--field" in sys.argv and not name.startswith("field-"):continue

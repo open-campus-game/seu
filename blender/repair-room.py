@@ -353,4 +353,4 @@ bpy.context.view_layer.objects.active=bpy.context.selected_objects[0]
 bpy.ops.object.join()
 bpy.context.object.name='Repair room | 1996'
 bpy.ops.wm.save_as_mainfile(filepath=str(root/'blender/repair-room.blend'),compress=True)
-bpy.ops.export_scene.gltf(filepath=str(root/'models/repair-room.glb'),export_format='GLB',export_yup=True)
+bpy.ops.export_scene.gltf(filepath=str(root/'assets/seu/assets/seu/models/repair-room.glb'),export_format='GLB',export_yup=True)

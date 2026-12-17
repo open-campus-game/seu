@@ -43,7 +43,7 @@
    - 手工修改应另存独立工程；导出时使用 `blender/export-model.py`（或对应导出步骤），避免批量生成脚本覆盖手改成果。
    - 运行 Blender 时建议禁用自动脚本执行（`--disable-autoexec`）并检查退出码。
 3. **GLB 运行时优先，失败时回退**
-   - 重点建筑与道具导出为 GLB 放入 `models/`，网页加载成功后替换参数化基础体量；加载失败时保留简化模型，保证页面仍可浏览。
+   - 重点建筑与道具导出为 GLB：共享校园模型放入 `assets/seu/models/`，游戏专属模型放入 `assets/games/<game-id>/models/`；网页加载成功后替换参数化基础体量，加载失败时保留简化模型。
    - 典型产物：`hall.glb`（大礼堂）、`south-gate.glb`（南大门）、`avenue-lamp.glb`、`repair-room.glb`、`distant-units.glb`（远景简化敌人）、`field-*.glb`、`clock-crystal.glb` 等。
 4. **浏览器实时生成的部分**
    - 道路与铺装、路缘石、草坪与草丛、树木与树冠、围墙、长椅、球场、路灯、落叶、积水涟漪、雾与天空、远景和后期效果在浏览器中生成，减少静态资源体积并方便参数调整。
@@ -57,7 +57,7 @@
 - 主色：暖米灰墙面、石材、氧化铜、深色木门、青灰砖；石材、砖缝、木纹、磨损与湿润反光通过程序纹理与表面细节模块生成。
 - 光照以默认深秋下午侧光为基准，配合阴影贴图、环境遮蔽与材质反光；旗舰等关键资产使用离线光照贴图或顶点遮蔽。
 - 树冠风动（`campus-wind.js`）、落叶、积水涟漪、灯下薄雾和远空巡航由轻量程序动画实现。
-- 梦核模式与清晰模式切换仅改变画面风格（雾密度、色调、泛光、颗粒等），不改变机位、建筑与年代组合。
+- 漫游保持单一清晰画风，不提供梦核 / 滤镜切换，减少表现与维护复杂度。
 - 克制使用泛光、景深与雾；优先保证远处轮廓、近处材质和道路可读性。
 
 ## 五、性能与画质分级
@@ -70,7 +70,7 @@
 | 中 | 1 | 1024 | 32 米 | 保留 |
 | 低 | 0.76 | 关闭 | 21 米 | 仅地面纹理 |
 
-- 触屏默认中档，其余设备默认高档；选择保存在当前站点，可随时切换。
+- 触屏默认中档，其余设备默认高档；主模块与各游戏模块各自保存自己的画质偏好，互不影响。
 - 铁犀等大型单位的 LOD 切换距离增加 28%，阈值两侧留出 2 米余量避免反复切换；远景使用简化模型，加载失败时回退到精细模型。
 - 碰撞与任务判定不依赖画质档位。
 
@@ -102,14 +102,13 @@
 
 | 类别 | 模块 | 说明 |
 | --- | --- | --- |
-| 入口与宿主 | `index.html`、`signal.css`、`walk.js`、`storage.js` | 页面结构、渲染循环、输入、漫游、碰撞与模式切换 |
-| 校园建筑 | `buildings.js`、`district.js`、`modern.js`、`gym.js`、`facades.js`、`geometry.js`、`perimeter.js`、`annexes.js`、`jinling-offices.js`、`teaching-courts.js` | 建筑参数与体量、围墙、片区建筑 |
-| 场地景观 | `landscape.js`、`grounds.js`、`courtyard.js`、`avenue.js`、`roadside.js`、`court-signs.js`、`campus-wind.js`、`surface-detail.js` | 道路铺装、草地植被、庭院、路灯、标牌与风动 |
-| 材质表现 | `materials.js`、`memory.js`、`quality.js`、`auditorium.js` | 程序纹理、梦核后期、画质分级、礼堂门与室内表现 |
-| 场景细节 | `repair-shop.js`、`repair-finish.js`、`repair-paper.js`、`particles.js`、`traces.js`、`wreckage.js`、`metal.js`、`crystal.js` | 维修店、金属表面、粒子与残骸（部分供游戏模块使用） |
-| 游戏模块 | `campaign.js`、`swarm.js`、`forms.js`、`flagship.js`、`finale.js`、`radar.js`、`march.js`、`archive.js` | 战役流程、敌人、装备、旗舰、终战、雷达、图鉴 |
-| 声音 | `sound.js`、`stability.js` | 环境音、配乐混音、广播与音效 |
-| 资源 | `vendor/`、`models/`、`audio/`、`blender/` | Three.js 本地副本、运行时资产、音频、Blender 源工程与脚本 |
+| 启动壳 | `index.html`、`src/main.js`、`src/shell/` | 静态截图主菜单、路由、模块加载与生命周期 |
+| 校园内容库 | `src/content/seu/` | 几何、建筑、场地、材质、礼堂与场景组装 `world.js`、碰撞与地面查询 |
+| 共享纯工具 | `src/shared/` | `storage.js`、`stability.js`、`quality.js`、`surface-detail.js` |
+| 主模块 | `src/modules/campus/` | 漫步东南大学：独立渲染器、主循环、漫游交互、校园图、建筑志、音频、样式与设置 |
+| 游戏模块 | `src/modules/games/sipailou-2058/` | 决战四牌楼：2058：独立渲染器、主循环、战役流程、敌人、装备、旗舰、终战、雷达、图鉴、音频、样式与设置 |
+| 资产 | `assets/seu/`、`assets/campus/`、`assets/games/sipailou-2058/` | 共享模型、主模块音频与截图、游戏模型 / 音频 / 截图 |
+| 资源 | `vendor/`、`blender/` | Three.js 本地副本、Blender 源工程与脚本 |
 | 工具 | `scripts/`、`.github/workflows/` | 本地服务器、站点组装、测试、Pages 部署 |
 
 ## 八、测试与验收
@@ -138,23 +137,23 @@ python3 scripts/test-performance.py  # 固定视角渲染工作量统计
 - 关闭文字和地图后，熟悉校园的人能否凭道路、树影和轮廓找出各建筑。
 - 从南门到礼堂、前工院内院、西操场、老体育馆与东西门是否连续可走并可返回。
 - 模型加载失败时是否有简化回退，不出现白屏或阻塞。
-- 画质切换、移动端触控、音量设置与存档是否互相独立且可持久化。
+- 各模块的画质切换、移动端触控、输入清理与独立设置是否正常；从主菜单进出各模块后是否无 canvas、监听器或样式残留。
 - 游戏模块退出后，漫游是否没有残留 HUD、敌人、音频或输入状态。
 
 ## 九、站点构建、部署与资源管理
 
-- `scripts/build-site.sh` 只组装运行时必需文件到 `_site/`：`index.html`、`signal.css`、根目录 `*.js`、`vendor/`、`models/`、`audio/`、`docs/games/sipailou-2058/credits.html`，构建为站内 `docs/credits-2058.html`。
+- `scripts/build-site.sh` 只组装运行时必需文件到 `_site/`：`index.html`、`src/`、`assets/`、`vendor/`，以及构建到 `docs/games/sipailou-2058/credits.html`（兼容别名 `docs/credits-2058.html`）的许可页。
 - `.github/workflows/pages.yml` 在推送到 `main` 或手动触发时通过 GitHub Actions 部署到 GitHub Pages；需在仓库设置中把 Pages Source 设为 GitHub Actions。
 - 所有路径使用相对路径，支持 `/seu/` 子路径和自定义域名；Hash 路由无需 SPA 回退。
 - 资源原则：
   - 运行时资源优先压缩并以 GLB / MP3 / WebP 等形式存放；
   - 大型 `.blend`、视频和考证资料必要时移到 Releases、Git LFS 或外部对象存储，保持 `main` 精简；
-  - 每个第三方模型、贴图、音频都要登记作者、来源、许可与改动说明，运行时展示的资产同步写入对应游戏的 `credits.html`（四牌楼 2058 为 `docs/games/sipailou-2058/credits.html`，构建时输出为站内 `docs/credits-2058.html`）；
+  - 每个第三方模型、贴图、音频都要登记作者、来源、许可与改动说明，运行时展示的资产同步写入对应游戏的 `credits.html`（四牌楼 2058 为 `docs/games/sipailou-2058/credits.html`）；
   - 不把来源不明的照片、网页快照或原模型打包进仓库。
 
 ### 资源保留原则
 
-- `models/` 与 `audio/` 中只保留被代码或文档直接引用的运行时资产；没有引用的旧音轨、旧模型不再保留。
+- `assets/` 中只保留被代码或文档直接引用的运行时资产；没有引用的旧音轨、旧模型不再保留。
 - `blender/` 只保留当前运行时资产的源工程、生成脚本与导出 / 烘焙脚本；旧版角色、早期装备概念、复古人机界面风格方案以及只用于渲染旧过程截图的脚本均已清理。
 - `docs/` 只保留最终设计文档与少量当前有效截图；旧版本轮次记录、过程截图、视频与试听音频不进入仓库。
 - 新增或替换资产前先确认引用关系；删除前用代码搜索确认无运行时或文档引用。

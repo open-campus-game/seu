@@ -6,13 +6,14 @@ const assert=require('node:assert/strict')
  try{
   const page=await browser.newPage()
   page.on('pageerror',console.error)
-  await page.route('**/walk.js',async route=>{
+  await page.route('**/src/modules/campus/index.js',async route=>{
    const response=await route.fetch()
-   const body=(await response.text()).replaceAll('requestAnimationFrame(frame)','window.tick=frame')
-    .replace('look.render(nostalgic,indoors)','window.point=pos.toArray();window.heading=yaw')
-   await route.fulfill({response,body:body+'\nwindow.layout={blocks,sites,roads};window.place=(x,z,a)=>{pos.set(x,1.65,z);yaw=a;dirty=true}'})
+   let body=(await response.text()).replaceAll('raf=requestAnimationFrame(frame)','window.tick=frame')
+    .replace('renderer.render(scene,camera)','window.point=pos.toArray();window.heading=yaw;renderer.render(scene,camera)')
+   body=body.replace(' return {unmount(){',' window.layout={blocks,sites,roads};window.place=(x,z,a)=>{pos.set(x,1.65,z);yaw=a;dirty=true}\n return {unmount(){')
+   await route.fulfill({response,body})
   })
-  await page.goto('http://127.0.0.1:8734/#walk')
+  await page.goto('http://127.0.0.1:8734/#/walk')
   await page.waitForSelector('canvas[data-hall=ready]',{timeout:30000})
   const advance=n=>page.evaluate(frames=>{
    window.time=window.time||0

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import * as T from '../vendor/three.module.min.js'
-import {wreckage} from '../wreckage.js'
+import {wreckage} from '../src/modules/games/sipailou-2058/wreckage.js'
 for(const small of [true,false]){
  const world=new T.Group()
  let hits=0

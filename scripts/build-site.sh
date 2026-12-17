@@ -1,21 +1,21 @@
 #!/usr/bin/env bash
 # 组装可直接部署到 GitHub Pages 的纯静态站点。
-# 只包含运行时必需文件，不包含 Blender 工程、考证资料、测试脚本和部署工作流。
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 OUT="${1:-$ROOT/_site}"
 
 rm -rf "$OUT"
-mkdir -p "$OUT/docs"
+mkdir -p "$OUT/src" "$OUT/assets" "$OUT/vendor" "$OUT/docs/games/sipailou-2058"
 
-cp "$ROOT/index.html" "$ROOT/signal.css" "$ROOT"/*.js "$OUT/"
-cp -R "$ROOT/vendor" "$ROOT/models" "$ROOT/audio" "$OUT/"
+cp "$ROOT/index.html" "$OUT/"
+cp -R "$ROOT/src/." "$OUT/src/"
+cp -R "$ROOT/assets/." "$OUT/assets/"
+cp -R "$ROOT/vendor/." "$OUT/vendor/"
+cp "$ROOT/docs/games/sipailou-2058/credits.html" "$OUT/docs/games/sipailou-2058/credits.html"
 cp "$ROOT/docs/games/sipailou-2058/credits.html" "$OUT/docs/credits-2058.html"
 
-# 部署前的最低限度自检，避免漏掉游戏启动所需文件。
-for file in index.html walk.js signal.css vendor/three.module.min.js \
-  models/hall.glb models/south-gate.glb audio/campus.mp3 docs/credits-2058.html; do
+for file in index.html src/main.js src/modules/campus/index.js src/modules/games/sipailou-2058/index.js   assets/seu/models/hall.glb assets/games/sipailou-2058/models/iron-guard.glb   assets/campus/audio/campus.mp3 assets/games/sipailou-2058/audio/siege.mp3   docs/games/sipailou-2058/credits.html docs/credits-2058.html; do
   test -f "$OUT/$file" || { echo "缺少运行时文件: $file" >&2; exit 1; }
 done
 

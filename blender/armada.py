@@ -176,7 +176,7 @@ def scout(src):
             node=norm.outputs[0]
         tree.links.new(node,bs.inputs[socket])
     bs.inputs['Emission Strength'].default_value=.6
-    bpy.ops.export_scene.gltf(filepath=str(root/'models/night-owl.glb'),export_format='GLB',export_apply=True,export_yup=True)
+    bpy.ops.export_scene.gltf(filepath=str(root/'assets/games/sipailou-2058/models/night-owl.glb'),export_format='GLB',export_apply=True,export_yup=True)
     bpy.ops.wm.save_as_mainfile(filepath=str(root/'blender/night-owl.blend'),compress=True)
 
 def flagship_detail():

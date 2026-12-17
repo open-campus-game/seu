@@ -105,7 +105,9 @@ def finish(name,bevel):
             mod.harden_normals=True
             mod.use_clamp_overlap=True
             obj.modifiers.new('Face normals','WEIGHTED_NORMAL')
-    bpy.ops.export_scene.gltf(filepath=str(root/'models'/(name+'.glb')),export_format='GLB',
+    asset_dir=root/('assets/seu/models' if name in ('avenue-lamp','south-gate','repair-room') else 'assets/games/sipailou-2058/models')
+    asset_dir.mkdir(parents=True,exist_ok=True)
+    bpy.ops.export_scene.gltf(filepath=str(asset_dir/(name+'.glb')),export_format='GLB',
                              export_apply=True,export_yup=True,export_texcoords=False)
     for area in bpy.context.screen.areas:
         if area.type=='VIEW_3D':

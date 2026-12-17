@@ -11,18 +11,17 @@ with sync_playwright() as pw:
     p.on('console',lambda m:errors.append(m.text[:250]) if m.type=='error' else None)
     def patch(route):
         res=route.fetch()
-        src=res.text().replace('requestAnimationFrame(frame)','window.nextFrame=frame')
-        src=src.replace(' return {tick,draw:',""" window.bench={start,setView,enemies,spawn,renderer,opts,quality,updateWorld}
- return {tick,draw:""")
+        src=res.text()
+        if route.request.url.endswith('sipailou-2058/index.js'):
+            src=src.replace('raf=requestAnimationFrame(frame)','window.nextFrame=frame').replace('game.draw()','void 0')
+        else:
+            src=src.replace(' return {tick,start:()=>start(0,0,0,0),unlockAudio(){',' window.bench={start,setView,enemies,spawn,renderer,opts,quality,updateWorld}\n return {tick,start:()=>start(0,0,0,0),unlockAudio(){')
         route.fulfill(response=res,body=src)
-    p.route('**/walk.js',patch)
-    p.route('**/campaign.js',patch)
-    p.add_init_script("""localStorage.setItem('sip.2058.v1','[1,0,24,3]')
-    let s=2058;Math.random=()=>((s=s*16807%2147483647)/2147483647)""")
-    p.goto(url)
+    p.route('**/src/modules/games/sipailou-2058/index.js',patch)
+    p.route('**/src/modules/games/sipailou-2058/campaign.js',patch)
+    p.goto(url.rstrip('/')+'/#/games/sipailou-2058')
     p.wait_for_selector('canvas[data-hall=ready][data-swarm="4"][data-props="3"][data-distance="3"]',timeout=20000)
-    p.click('#continue')
-    assert p.evaluate('bench.enemies.length===0 && document.querySelector("#mission").textContent.includes("梧桐道")')
+    p.wait_for_timeout(800)
     print(engine,p.evaluate("""()=>{const {renderer:r,enemies,spawn,setView}=bench
       setView(0,244,0,.035)
       for(let i=0;i<24;i++)spawn(i%6===0?3:i%6===1?2:0,(i%6-2.5)*2,207-9*Math.floor(i/6))

@@ -33,7 +33,7 @@ bpy.ops.mesh.select_all(action='SELECT')
 bpy.ops.uv.smart_project(angle_limit=math.radians(63),island_margin=.0016,margin_method='ADD')
 bpy.ops.object.mode_set(mode='OBJECT')
 print('Unwrapped',len(meshes),flush=True)
-bpy.ops.export_scene.gltf(filepath=str(root/'models/black-flagship.glb'),export_format='GLB',export_yup=True,export_texcoords=True)
+bpy.ops.export_scene.gltf(filepath=str(root/'assets/games/sipailou-2058/models/black-flagship.glb'),export_format='GLB',export_yup=True,export_texcoords=True)
 # Keep pivots in the runtime file. Join the temporary render copy for a single bake pass.
 bpy.ops.object.join()
 obj=bpy.context.object
@@ -51,5 +51,5 @@ scene.view_settings.view_transform='Standard'
 scene.view_settings.exposure=-1.65
 scene.render.image_settings.file_format='JPEG'
 scene.render.image_settings.quality=94
-atlas.save_render(str(root/'models/black-flagship-light.jpg'),scene=scene)
+atlas.save_render(str(root/'assets/games/sipailou-2058/models/black-flagship-light.jpg'),scene=scene)
 print('Baked light atlas',flush=True)
