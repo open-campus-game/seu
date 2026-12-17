@@ -48,7 +48,8 @@ with sync_playwright() as pw:
     page.keyboard.press('p')
     page.wait_for_function("checkMix().state==='suspended'")
     page.locator('#sheet').get_by_text('操作与设置').click()
-    assert page.locator('.mixer').count()==3
+    assert page.locator('.mixer').count()==4
+    assert page.locator('.mixer').evaluate_all("els=>els.map(e=>e.childNodes[0].textContent)")==['音乐','音效','环境','广播']
     page.locator('.mixer input').first.fill('0')
     page.keyboard.press('p')
     page.wait_for_function("checkMix().state==='running' && [0,1,2,4].every(i=>checkMix().levels[i]<.002)",timeout=10000)
