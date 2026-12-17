@@ -116,7 +116,7 @@
 本地预览：
 
 ```bash
-python3 scripts/serve.py          # http://127.0.0.1:8769/play/
+python3 scripts/serve.py          # http://127.0.0.1:8769/
 # 或
 python3 -m http.server 8734 --bind 127.0.0.1
 ```

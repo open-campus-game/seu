@@ -2,7 +2,7 @@
 import os
 from playwright.sync_api import sync_playwright
 
-url = os.environ.get("GAME_URL", "http://127.0.0.1:8734/")
+url = os.environ.get("GAME_URL", "http://127.0.0.1:8769/")
 with sync_playwright() as pw:
     browser = pw.chromium.launch(channel="chrome", args=["--enable-unsafe-swiftshader"])
     page = browser.new_page()

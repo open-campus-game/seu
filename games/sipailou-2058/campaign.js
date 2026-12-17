@@ -91,6 +91,7 @@ export function campaign({quality,foliage,avenueProps,roots,roads,scene,camera,c
  function sheet(title,body,buttons){
   release();document.exitPointerLock?.()
   $('shade').hidden=false
+  $('sheet').scrollTop=0
   $('sheet').innerHTML='<h2>'+title+'</h2><p>'+body+'</p>'
   for(const [text,fn] of buttons){
    const btn=document.createElement('button')
@@ -100,11 +101,25 @@ export function campaign({quality,foliage,avenueProps,roots,roads,scene,camera,c
  }
  function settings(){
   document.body.classList.toggle('mirror',!!opts.mirror)
-  const toggle=(key,label)=>[label+' · '+(opts[key]?'开':'关'),()=>{
-   opts[key]=!opts[key];if(opts.mute)gyro.quiet();saveOptions();audio.mix();settings()
-  }]
+  function toggle(key,label){
+   const text=()=>label+' · '+(opts[key]?'开':'关')
+   return [text(),event=>{
+    opts[key]=!opts[key]
+    if(opts.mute)gyro.quiet()
+    document.body.classList.toggle('mirror',!!opts.mirror)
+    saveOptions();audio.mix()
+    event.currentTarget.textContent=text()
+   }]
+  }
   sheet('操作与设置','方向键进退转身，Z / X 连射，C 切换。<br>W 或 F 前进，S 后退，A / D 或 Q / E 转向，J / K 连射，L 切换。Shift 慢走。<br>移动鼠标环视，锁定后 WASD 移动，左键射击，右键聚焦。滚轮或 1–3 选枪，R 换弹，P 暂停。<br>手机左杆跑动，按住射击拖动瞄准。长按切换后滑动选枪。',[['返回',()=>state==='home'?$('shade').hidden=true:pause()],toggle('easy','轻松模式'),toggle('mute','静音'),toggle('strafe','A/D 与左杆横移'),toggle('manual','关闭辅助瞄准'),toggle('mirror','左手射击')])
-  $('sheet').querySelector('h2').after(gyro.panel())
+  const title=$('sheet').querySelector('h2')
+  const back=$('sheet').querySelector('button')
+  const bar=document.createElement('div')
+  bar.className='settings-bar'
+  title.before(bar)
+  bar.append(back,title)
+  bar.after(gyro.panel())
+  back.focus({preventScroll:true})
   const tiers=document.createElement('div')
   tiers.className='tiers'
   tiers.textContent='画质'
@@ -684,7 +699,8 @@ export function campaign({quality,foliage,avenueProps,roots,roads,scene,camera,c
  listen(window,'keydown',e=>{
   if(e.repeat)return
   if(['Escape','KeyP'].includes(e.code)){
-   if(active())pause()
+   if(!$('shade').hidden && $('sheet').querySelector('.settings-bar'))$('sheet').querySelector('.settings-bar button').click()
+   else if(active())pause()
    else if(state==='pause')resume()
    else if(state==='home')$('shade').hidden=true
    return

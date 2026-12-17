@@ -13,7 +13,7 @@ const assert=require('node:assert/strict')
    body=body.replace(' return {unmount(){',' window.layout={blocks,sites,roads};window.place=(x,z,a)=>{pos.set(x,1.65,z);yaw=a;dirty=true}\n return {unmount(){')
    await route.fulfill({response,body})
   })
-  await page.goto('http://127.0.0.1:8734/#/walk')
+  await page.goto((process.env.GAME_URL||'http://127.0.0.1:8769/')+'#/walk')
   await page.waitForSelector('canvas[data-hall=ready]',{timeout:30000})
   const advance=n=>page.evaluate(frames=>{
    window.time=window.time||0

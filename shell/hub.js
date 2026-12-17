@@ -1,38 +1,56 @@
 import {modules} from './registry.js'
-export function renderHub(root,navigate){
+
+function gameCard(game){
+ return `<a class="hub-entry hub-entry-game" href="${game.route}" data-route="${game.route}">
+  <img src="${game.image}" loading="lazy" alt="">
+  <span><strong>${game.title}</strong><small>${game.tags.join('　·　')}</small></span>
+  <b aria-hidden="true">↗</b>
+ </a>`
+}
+
+export function renderHub(root){
  const games=modules.filter(m=>m.kind==='game')
- const main=modules.find(m=>m.kind==='campus')||modules[0]
- const entry=m=>{
-  if(m.kind==='campus')return `
-   <button class="hub-entry hub-entry-main" data-route="${m.route}" style="--accent:${m.accent}">
-    <span class="hub-entry-copy">
-     <span class="hub-entry-kicker">${m.badge}</span>
-     <strong>${m.title}</strong>
-     <span class="hub-entry-sub">${m.tags.join(' · ')}</span>
-    </span>
-    <span class="hub-entry-go">${m.action} <i>↗</i></span>
-   </button>`
-  return `
-   <button class="hub-entry hub-entry-game" data-route="${m.route}" style="--accent:${m.accent}">
-    <img class="hub-entry-thumb" src="${m.image}" alt="${m.title}" loading="lazy">
-    <span class="hub-entry-copy">
-     <span class="hub-entry-kicker">${m.badge}</span>
-     <strong>${m.title}</strong>
-     <span class="hub-entry-sub">${m.tags.join(' · ')}</span>
-    </span>
-    <span class="hub-entry-go">${m.action} <i>↗</i></span>
-   </button>`
- }
+ const main=modules.find(m=>m.kind==='campus')
  root.innerHTML=`
  <div class="hub">
-  <div class="hub-bg" style="background-image:url('./shell/hub-hero.jpg')" aria-hidden="true"></div>
-  <div class="hub-glow" aria-hidden="true"></div>
-  <div class="hub-edition top">◈　南京　/　东南大学本部</div>
-  <main class="hub-cover">
-   <h1>开放校园<em>东南大学</em></h1>
-   <div class="hub-entries">${entry(main)}${games.map(entry).join('')}</div>
+  <header>
+   <strong><svg width="42" viewBox="0 0 48 32" fill="currentColor" aria-hidden="true">
+    <path d="M4 7 24 0l20 7v2H4zM6 11h36v2H6zM8 15h4v12H8zm9 0h4v12h-4zm10 0h4v12h-4zm9 0h4v12h-4zM4 29h40v3H4z"/>
+   </svg>开放校园</strong>
+   <span>南京　 /　 四牌楼校区</span>
+  </header>
+  <main>
+   <section>
+    <div class="hub-label">SOUTHEAST UNIVERSITY</div>
+    <h1>${main.title}</h1>
+    <p>${main.tags.join('　·　')}</p>
+    <a class="hub-entry hub-entry-main" href="${main.route}" data-route="${main.route}">${main.action} <span>⟶</span></a>
+   </section>
+   ${games.length?`<section class="shelf" aria-label="校园游戏">
+    <div class="shelf-bar">校园游戏
+     ${games.length>1?`<button class="browse">全部游戏 ( ${games.length} )</button>
+     <button aria-label="上一款">←</button><button aria-label="下一款">→</button>`:''}
+    </div>
+    <div aria-live="polite">${gameCard(games[0])}</div>
+   </section>`:''}
   </main>
-  <div class="hub-edition lower">SIPAILOU　/　32°03′ N　118°47′ E</div>
+  <footer>SIPAILOU <i></i> 32°03′ N　118°47′ E</footer>
  </div>`
- root.querySelectorAll('[data-route]').forEach(btn=>btn.addEventListener('click',()=>navigate(btn.dataset.route)))
+ if(games.length<2)return
+ const shelf=root.querySelector('.shelf')
+ const [browse,prev,next]=shelf.querySelectorAll('button')
+ let index=0
+ function step(delta){
+  index=(index+delta+games.length)%games.length
+  shelf.querySelector('[aria-live]').innerHTML=gameCard(games[index])
+ }
+ prev.onclick=()=>step(-1)
+ next.onclick=()=>step(1)
+ const dialog=document.createElement('dialog')
+ dialog.setAttribute('aria-label','全部校园游戏')
+ dialog.innerHTML=`<div class="shelf-bar">校园游戏 · ${games.length}<button aria-label="关闭">×</button></div>
+  <div class="catalog">${games.map(gameCard).join('')}</div>`
+ shelf.append(dialog)
+ dialog.querySelector('button').onclick=()=>dialog.close()
+ browse.onclick=()=>dialog.showModal()
 }

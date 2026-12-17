@@ -1,0 +1,38 @@
+开放校园 · 东南大学 | 素材来源与许可
+
+项目代码见 LICENSE。第三方作品保留各自的许可和署名。项目与东南大学官方无关。
+
+运行时依赖
+  Three.js、GLTFLoader、BufferGeometryUtils
+  three.js authors · MIT · https://github.com/mrdoob/three.js
+  本地副本及许可见 vendor/ 和 vendor/LICENSE.txt。
+
+四牌楼 2058 的模型
+  铁犀 iron-rhino：Kiith-Sa，Tank – near future，选用 CC BY 3.0
+  https://opengameart.org/content/tank-near-future
+  https://creativecommons.org/licenses/by/3.0/
+  调整车体、履带、上舱比例与材质，改造感应器及护板。
+
+  夜枭 night-owl：bull-1，Space Scout Ship，CC BY 4.0
+  https://opengameart.org/content/space-scout-ship
+  https://creativecommons.org/licenses/by/4.0/
+  调整朝向、比例、纹理和涂装。
+
+  两项署名也适用于相应的 Blender 工程、distant-units.glb 中的简化网格
+  及展示这些模型的实机截图。详情见 games/sipailou-2058/credits.html。
+
+音乐与环境音
+  校园配乐、战役分轨与雨声由项目脚本合成。
+  生成脚本为 scripts/{ensemble,campus,siege,score}.py。
+
+单独说明
+  南门字牌 campus-common/assets/models/plaques.png 为照片校正贴图。
+  保留原貌，不纳入项目 MIT 授权声明。
+  此说明也适用于 shell/hub-hero.jpg 和 2058 的 assets/images/home.jpg
+  等截图中的字牌部分。
+
+  校园漫游及 2058 的 assets/audio/pa-*.mp3 为项目文案的合成广播。
+  scripts/radio.py 使用 MiniMax speech-2.8-hd 的普通话 Male_Announcer
+  音色，经剪辑、滤波、压缩及响度调整。仓库未附生成时的服务授权凭证，
+  需按当时的账户和服务条款核实再分发范围，不将音色或模型作为项目授权内容。
+  https://platform.minimaxi.com/

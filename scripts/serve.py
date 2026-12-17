@@ -12,11 +12,6 @@ def compressed(path,mtime,size):
     return gzip.compress(path.read_bytes(),compresslevel=3,mtime=0)
 
 class Preview(SimpleHTTPRequestHandler):
-    def translate_path(self, path):
-        if path.startswith('/play/'):
-            path = path[len('/play'):]
-        return super().translate_path(path)
-
     def send_head(self):
         path=Path(self.translate_path(self.path))
         encodings=[s.strip() for s in self.headers.get('Accept-Encoding','').split(',')]

@@ -13,26 +13,45 @@
 
 1. Fork 并克隆仓库，新建分支。
 2. 本地预览：
-
    ```bash
-   python3 scripts/serve.py
-   # 打开 http://127.0.0.1:8769/play/
+    python3 scripts/serve.py
+    # 打开 http://127.0.0.1:8769/
    ```
-
 3. 修改后运行相关检查：
-
    ```bash
-   node scripts/test-paths.mjs
-   node scripts/test-march.mjs
-   node scripts/test-wreckage.mjs
-   node scripts/test-walk.cjs            # 需要 Chrome 与 Node playwright-core
-   python3 scripts/test-campaign.py      # 需要 Chrome 与 Python playwright
-   python3 scripts/test-media.py
-   bash scripts/build-site.sh _site      # 构建并自检，确认 Blender / 文档未进入站点
+    python3 scripts/test-hub.py           # Chrome 与 Python playwright，模拟多游戏目录
+    node scripts/test-paths.mjs
+    node scripts/test-march.mjs
+    node scripts/test-wreckage.mjs
+    node scripts/test-walk.cjs            # 需要 Chrome 与 Node playwright-core
+    python3 scripts/test-campaign.py      # 需要 Chrome 与 Python playwright
+    python3 scripts/test-media.py
+    bash scripts/build-site.sh _site      # 构建并自检，确认 Blender / 文档未进入站点
    ```
-
 4. 更新文档：校园内容改 `docs/campus/design.md` / `docs/campus/methods.md`，游戏内容改 `games/<game-id>/README.md`。
 5. 提交 Pull Request，说明改动内容、验证方式、素材来源与许可。
+
+## PR 自动检查
+
+[检查工作流](.github/workflows/pr.yml) 对 PR 自动运行，也可手动触发。它只有读取仓库的权限，不发布站点。浏览器检查使用构建产物，模拟 GitHub Pages 的子路径。可在仓库根目录复现：
+
+```bash
+bash scripts/build-site.sh _site/seu
+node scripts/test-registry.mjs _site/seu
+node scripts/test-paths.mjs && node scripts/test-march.mjs && node scripts/test-wreckage.mjs
+python3 -m pip install playwright==1.58.0
+python3 -m playwright install chromium
+python3 -m http.server 8770 --bind 127.0.0.1 --directory _site
+```
+
+另开终端，在仓库根目录运行：
+
+```bash
+export GAME_URL=http://127.0.0.1:8770/seu/ BROWSER_CHANNEL=chromium
+python3 scripts/test-hub.py && python3 scripts/test-media.py
+```
+
+完整漫游与战役测试仍独立运行。南高院铺装连通性和终战动画断言在基线版本中未通过，修复后再纳入 PR 检查。自动检查无法判断素材授权，提交者和评审者需核对原始许可。
 
 ## 项目结构与依赖方向
 
@@ -45,14 +64,14 @@
   - `games/<game-id>/`：独立游戏包，自带代码、`assets/`、`blender/`、`README.md`、`credits.html`。
 - **依赖单向**：`shell` 动态加载模块；`campus-walking` / `games/*` 可选复用 `campus-common`；`campus-common` 只依赖 `utils`、`vendor`，**禁止反向依赖任何模块**，也不放 UI、主循环、输入、设置或玩法。
 - **游戏完全自治**：不提取统一游戏框架；每个游戏自己管理渲染器、主循环、输入、HUD、设置、音频与资源。入口导出 `mount(ctx)` 并返回 `unmount()`，退出时必须销毁自己的 canvas、监听器、DOM、音轨与样式；主菜单不感知游戏内部。
-- **配置分开、不设存档**：主模块与每个游戏使用各自独立的设置命名空间（如 `oc.seu.campus.*`、`oc.seu.2058.*`）；不保存跨会话进度或最佳成绩，只允许保存本模块设置偏好。
-- **漫步不做画风切换**：保持单一清晰画风，不重新引入梦核 / 滤镜模式。
+
+新增玩法可从[最小可运行模块](games/README.md#最小可运行模块)开始。主模块固定占据首页主入口，游戏按注册顺序展示。
 
 ## 代码与内容约定
 
 - **纯静态、零构建**：原生 ES Modules、相对路径，确保在 GitHub Pages 的 `/seu/` 子路径可用；不引入打包器、框架或外部 CDN。
 - **入口兼容**：主菜单、`#/walk`、`#walk`/`#hall` 等旧观景点链接、各模块独立设置保持可用。
-- **移动端优先**：交互同时兼顾键鼠与触屏，避免每帧产生大量临时对象；主菜单保持单列可滚动。
+- **移动端优先**：交互同时兼顾键鼠与触屏，避免每帧产生大量临时对象；首页竖屏单列、横屏双栏，游戏目录可滚动。
 - **资源归属**：
   - 共享校园内容 → `campus-common/assets/`（模型）与 `campus-common/blender/`；
   - 主模块 → `campus-walking/assets/{audio,images}/`；
@@ -66,14 +85,13 @@
 ## 素材与授权
 
 - 只收录可公开使用的素材；**不要提交**来源不明的参考原图、网页快照、第三方压缩包或未确认授权的照片、贴图。
-- 第三方素材必须保留作者、原始链接、许可名称与改动说明；运行时展示的素材登记到对应 `games/<game-id>/credits.html`。
-- 南门字牌贴图 `campus-common/assets/models/plaques.png` 来源授权仍待核对；建议替换为无版权风险方案（加载失败时已有字体回退）。
+- 第三方素材须在 [NOTICE.txt](NOTICE.txt) 中登记作者、原始链接、许可、改动及衍生文件。游戏素材还需更新对应的 `games/<game-id>/credits.html`，包括远景模型和截图。
+- 现有南门字牌作为保留原貌的个例，授权待核实。不要据此引入其他未获授权的照片或贴图。
 - AI 生成内容需在 PR 中说明来源与可开源依据；考证资料只记录公开来源链接与结论，不打包原始照片或快照。
 
 ## Pull Request 检查清单
 
 - [ ] 主菜单、漫步与现有游戏模块正常，控制台无新增报错；模块退出后无 canvas、监听器或样式残留；
-- [ ] 未新增跨会话存档，设置使用独立命名空间；
 - [ ] 未提交 `.DS_Store`、`__pycache__`、本地缓存或未授权素材；
 - [ ] 新素材已登记来源与许可，旧版资源已清理；
 - [ ] 已更新对应设计文档、必要测试与当前状态截图；

@@ -1,6 +1,8 @@
-import re,json,os,urllib.request as http
+import json,os,urllib.request as http
 from pathlib import Path
-token=os.getenv('MINIMAX_TOKEN') or re.search(r'(?m)^\s*(?:export\s+)?MINIMAX_TOKEN\s*=\s*(.+)',(Path(__file__).resolve().parents[3]/'ai-movie/.env').read_text())[1].strip().strip('"\'')
+token=os.getenv('MINIMAX_TOKEN')
+if not token:
+ raise SystemExit('请设置 MINIMAX_TOKEN，仅重新生成广播需要。')
 def call(path,body):
  req=http.Request('https://api.minimaxi.com/v1/'+path,json.dumps(body).encode(),{'Authorization':'Bearer '+token,'Content-Type':'application/json'})
  return json.load(http.urlopen(req,timeout=35))

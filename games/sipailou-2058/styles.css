@@ -289,3 +289,14 @@ dialog{background:#f4efdf;color:#493427;padding:24px;border:1px solid #b59a64;bo
 [hidden]{display:none!important}
 html,body{height:100%}
 body{overscroll-behavior:none}
+
+#sheet:has(.settings-bar){padding-top:0;scroll-padding-top:72px}
+#sheet .settings-bar{
+ position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:18px;
+ padding:10px 0;background:#17252c;border-bottom:1px solid #758388
+}
+#sheet .settings-bar h2{margin:0;font-size:19px}
+#sheet .settings-bar h2:before{display:none}
+#sheet .settings-bar button{margin:0;min-height:44px;color:#17222a;background:#ffca79;border-color:#ffdf95}
+#sheet .settings-bar button:before{content:"← ";font-size:17px}
+#sheet:has(.settings-bar)>button:first-of-type{color:#ecf2ed;background:linear-gradient(165deg,#43535b,#20313c);border-color:#768588}

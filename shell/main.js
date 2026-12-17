@@ -39,12 +39,11 @@ async function render(){
  const token=++loadToken
  const route=parseHash(location.hash)
  cleanup()
- if(route.name==='hub'){
+ const mod=findModule(route.id||route.name)
+ if(!mod||(route.name==='game'&&mod.kind!=='game')){
   document.title='开放校园 · 东南大学'
-  renderHub(app,navigate);hideBoot();return
+  renderHub(app);hideBoot();return
  }
- const mod=findModule(route.name==='campus-walking'?'campus-walking':route.id)
- if(!mod){renderHub(app,navigate);hideBoot();return}
  document.title=`${mod.title} · 开放校园`
  showBoot(`正在载入「${mod.title}」…`)
  const container=document.createElement('div');container.className='module-root';app.append(container)
