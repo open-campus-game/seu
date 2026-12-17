@@ -23,7 +23,8 @@
 
 音乐与环境音
   校园配乐、战役分轨与雨声由项目脚本合成。
-  生成脚本为 scripts/{ensemble,campus,siege,score}.py。
+  生成脚本为 scripts/audio/ensemble.py、scripts/audio/score.py、
+  campus-walking/tools/campus.py 与 games/sipailou-2058/tools/siege.py。
 
 单独说明
   南门字牌 campus-common/assets/models/plaques.png 为照片校正贴图。
@@ -31,8 +32,21 @@
   此说明也适用于 shell/hub-hero.jpg 和 2058 的 assets/images/home.jpg
   等截图中的字牌部分。
 
-  校园漫游及 2058 的 assets/audio/pa-*.mp3 为项目文案的合成广播。
-  scripts/radio.py 使用 MiniMax speech-2.8-hd 的普通话 Male_Announcer
-  音色，经剪辑、滤波、压缩及响度调整。仓库未附生成时的服务授权凭证，
-  需按当时的账户和服务条款核实再分发范围，不将音色或模型作为项目授权内容。
+  校园漫游的 assets/audio/pa-*.mp3 为项目文案的合成广播。
+  scripts/audio/radio.py 使用 MiniMax speech-2.8-hd 的普通话 Male_Announcer
+  音色，经剪辑、滤波、压缩及响度调整。生成时服务条款与再分发范围待核实。
   https://platform.minimaxi.com/
+
+  四牌楼 2058 的 assets/audio/pa-*.mp3 使用 Gemini 3.8 Flash TTS、
+  Charon 音色，经 Rone 代理生成，后期加入滤波与压缩。
+  scripts/audio/generate-battle-radio.py 记录生成方式。生成时的服务条款及
+  再分发范围待核实。
+
+四牌楼：失控的装甲
+  野牛与灰狼车辆模型、Blender 设计工程与生成脚本（bison.blend、wolf.blend、
+  motion.py、build.py）为本项目原创内容，位于 games/campus-armor/，
+  随项目采用 MIT License 授权。
+  battle.mp3 由 games/campus-armor/tools/armor-score.py 混合本项目 2058 战斗分轨。
+  sound.js、effects.js、belt.js 与车辆表现为本模块原创代码，随项目采用 MIT License。
+  briefing.mp3 使用 Gemini 3.8 Flash TTS 经 Rone 代理生成，Algenib 音色，
+  使用项目文案并经过滤波、压缩和开关麦音效处理。生成时的服务条款及再分发范围待核实。

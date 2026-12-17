@@ -36,6 +36,11 @@ export function renderHub(root){
   </main>
   <footer>SIPAILOU <i></i> 32°03′ N　118°47′ E</footer>
  </div>`
+ root.onclick=event=>{
+  const link=event.target.closest('a[data-route]')
+  if(!link||event.button!==0||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return
+  modules.find(m=>m.route===link.dataset.route)?.prepare?.()
+ }
  if(games.length<2)return
  const shelf=root.querySelector('.shelf')
  const [browse,prev,next]=shelf.querySelectorAll('button')

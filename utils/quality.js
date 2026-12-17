@@ -6,8 +6,15 @@ export const profiles={
  medium:{label:'中',ratio:1,shadow:1024,range:32},
  low:{label:'低',ratio:.76,shadow:0,range:21}
 }
-export function level(value){
- return Object.hasOwn(profiles,value)?value:matchMedia('(any-pointer:coarse)').matches?'medium':'high'
+// Explicit choices win, then a ?quality= override for low-power devices and
+// automated tests, then the fallback or pointer heuristic.
+export function level(value,fallback){
+ if(Object.hasOwn(profiles,value))return value
+ if(typeof location!=='undefined'){
+  const query=new URLSearchParams(location.search).get('quality')
+  if(Object.hasOwn(profiles,query))return query
+ }
+ return fallback??(matchMedia('(any-pointer:coarse)').matches?'medium':'high')
 }
 
 // Cache one shared geometry per distant model. Keep the articulated model

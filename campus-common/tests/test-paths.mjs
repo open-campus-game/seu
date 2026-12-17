@@ -1,4 +1,4 @@
-import {layPaths,curb} from '../campus-common/landscape.js'
+import {layPaths,curb} from '../landscape.js'
 import assert from 'node:assert/strict'
 function check(roads,area,perimeter){
  const tiles=[],stones=[]

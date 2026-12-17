@@ -18,28 +18,39 @@
 /
 ├── index.html                 # 启动入口
 ├── shell/                     # 平台启动壳：静态截图主菜单、路由、模块加载
+│   └── tests/                 # 启动壳回归测试：test-hub.py、test-registry.mjs
 ├── utils/                     # 通用纯工具：存储、稳定辅助、画质档位、表面细节
 ├── campus-common/             # 第一等：共享校园内容包（所有模块可复用）
 │   ├── *.js                   # 几何、建筑、场景组装 world.js、碰撞查询
 │   ├── assets/models/         # 共享校园模型（大礼堂、南门、路灯、维修店、字牌）
-│   └── blender/               # 校园共享 Blender 源工程与生成脚本
+│   ├── blender/               # 校园共享 Blender 源工程与生成脚本
+│   ├── tests/                 # 共享校园测试：test-paths.mjs
+│   └── tools/                 # 共享校园工具：export.mjs
 ├── campus-walking/            # 第一等主模块：漫步东南大学
 │   ├── index.js / audio.js / styles.css
-│   └── assets/                # 漫游音频与静态截图
+│   ├── assets/                # 漫游音频与静态截图
+│   ├── tests/                 # 漫游回归测试：test-walk.cjs
+│   └── tools/                 # 漫游工具：campus.py 配乐生成
 ├── games/                     # 可扩展游戏层
 │   ├── README.md              # 游戏模块总纲、接入原则与扩展方向
+│   ├── campus-armor/          # 独立完整包：代码、assets、blender、tools、tests
 │   └── sipailou-2058/         # 每个游戏一个独立完整包
 │       ├── README.md          # 游戏设计文档
 │       ├── credits.html       # 运行时模型许可页
 │       ├── index.js / *.js / styles.css / audio.js
 │       ├── assets/            # models / audio / images
-│       └── blender/           # 游戏专属 Blender 源工程与生成脚本
-├── scripts/blender/           # 通用 Blender 工具：meshkit.py、export-model.py
+│       ├── blender/           # 游戏专属 Blender 源工程与生成脚本
+│       ├── tests/             # 游戏回归测试
+│       └── tools/             # 游戏工具：siege.py 等
+├── scripts/                   # 跨模块共享工具与站点运维
+│   ├── audio/                 # ensemble.py、score.py、radio.py、generate-battle-radio.py
+│   ├── blender/               # 通用 Blender 工具：meshkit.py、export-model.py
+│   ├── build-site.sh          # 站点组装与构建自检
+│   └── serve.py               # 本地预览服务器
 ├── docs/                      # 跨模块文档
 │   ├── README.md              # 文档总览与目录约定
 │   └── campus/                # 校园本体设计、方法与配图
-├── vendor/                    # Three.js 等本地依赖
-└── scripts/                   # 本地服务器、站点组装、测试、音频生成
+└── vendor/                    # Three.js 等本地依赖
 ```
 
 ## 组织与命名约定
@@ -47,10 +58,10 @@
 - **组织**：`open-campus-game`（开放校园），面向多所校园、多种游戏玩法的开源共建计划。
 - **仓库**：每个校园一个仓库，仓库名使用学校简称（如本仓库 `seu`）；标题统一为「开放校园 · 学校名」，本仓库即「开放校园 · 东南大学」。
 - **第一等公民**：`campus-common`（共享校园内容包）与 `campus-walking`（校园漫步主模块）位于顶层；游戏放在 `games/<game-id>/` 下，作为可扩展层。
-- **完全内聚**：每个包自带代码、资源、Blender 源工程与许可 / 设计文档；复制一个包目录即可理解或迁移该模块。
+- **完全内聚**：每个包自带代码、资源、Blender 源工程、`tools/` 工具、`tests/` 测试与许可 / 设计文档；跨模块共享工具才放入 `scripts/`；复制一个包目录即可理解或迁移该模块。
 - **依赖方向**：`shell` 动态加载模块 → `campus-walking` / `games/*` → 可选复用 `campus-common`（纯校园内容）→ `utils` / `vendor`。`campus-common` 不反向依赖任何模块，也不包含 UI、主循环、输入、设置或游戏玩法。
 - **模块自治**：主模块与游戏模块各自持有渲染器、主循环、输入、界面、音频与设置；不共享游戏框架，不设跨会话存档。
-- **构建排除**：`scripts/build-site.sh` 只发布运行时文件，明确排除各包内的 `blender/`、`*.blend`、`*.py` 与 `*.md`；Blender 源工程不会进入 `_site`。
+- **构建排除**：`scripts/build-site.sh` 只发布运行时文件，明确排除各包内的 `blender/`、`tests/`、`tools/`、`*.blend`、`*.py` 与 `*.md`；Blender 源工程、测试与工具不会进入 `_site`。
 - **截图原则**：只保留当前有效、能代表最新状态的少量截图；旧版本过程截图、测试图、视频和过程音频不进入仓库。
 
 ## 模块边界

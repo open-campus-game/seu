@@ -5,7 +5,7 @@ from pathlib import Path
 root=Path(__file__).resolve().parents[2]
 sys.path.insert(0,str(Path(__file__).resolve().parent))
 import hall, gym
-data=json.loads(subprocess.check_output(['node',str(root/'scripts/export.mjs')]))
+data=json.loads(subprocess.check_output(['node',str(root/'campus-common/tools/export.mjs')]))
 bpy.ops.wm.read_factory_settings(use_empty=True)
 scene=bpy.context.scene
 scene.unit_settings.system='METRIC'

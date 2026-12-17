@@ -26,7 +26,7 @@ with sync_playwright() as pw:
     page.wait_for_selector('.hub-entry-main',timeout=10000)
     if not page.locator('.shelf > [aria-live] [data-route="#/games/sipailou-2058"]').count():
         page.click('.browse')
-    page.click('.hub-entry[data-route="#/games/sipailou-2058"]')
+    page.locator('.hub-entry[data-route="#/games/sipailou-2058"]:visible').first.click()
     page.wait_for_selector('canvas[data-gate=ready][data-hall=ready][data-swarm="4"][data-flagship=baked][data-props="3"][data-lamps=ready][data-crystal=ready]',timeout=90000)
     page.keyboard.press('KeyP')
     page.wait_for_function("!document.getElementById('shade').hidden")

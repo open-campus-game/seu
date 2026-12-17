@@ -36,7 +36,7 @@
 
 1. **参数化白模与体量**
    - `buildings.js`、`facades.js`、`district.js`、`modern.js`、`gym.js`、`auditorium.js` 等用 Three.js 与参数化几何描述建筑尺度、层高、开间、柱廊、山花、窗列与台阶段。
-   - `geometry.js` 提供基础几何与变换工具；`scripts/export.mjs` 将几何数据交给 Blender 脚本。
+   - `geometry.js` 提供基础几何与变换工具；`campus-common/tools/export.mjs` 将几何数据交给 Blender 脚本。
 2. **Blender 工程**
    - `campus-common/blender/build.py` 在 Blender 中转换坐标、按建筑与材质分组并生成 `campus-common/blender/sipailou.blend` 基础工程。
    - 大礼堂、老体育馆、南大门、敌人、装备等各有独立脚本或工程（校园共享内容在 `campus-common/blender/`，游戏专属资产在 `games/<game-id>/blender/`，公共工具在 `scripts/blender/`；详见 `blender/README.md`）。
@@ -95,7 +95,7 @@
 - 建筑主体使用矩形碰撞近似，前廊和台阶按分级台阶抬升视点；树池、灯座等小型障碍按实际需要添加碰撞或保持可穿过。
 - 大礼堂中央木门可开启，室内门洞与楼面对齐；进入室内后速度与混响切换，离开后恢复。
 - 前工院西侧门洞连接梧桐道与内院，内院可环绕步行；离开到西路后院内玩法单位暂停追击（若游戏模块需要）。
-- 可达性检查：`scripts/test-walk.cjs` 以 0.5 米网格排除障碍物和草地，只允许前后左右四向连通，验证 25 个观景点、东西门外及南门到礼堂的铺装通路；同时模拟开门、上台与返回。
+- 可达性检查：`campus-walking/tests/test-walk.cjs` 以 0.5 米网格排除障碍物和草地，只允许前后左右四向连通，验证 25 个观景点、东西门外及南门到礼堂的铺装通路；同时模拟开门、上台与返回。
 - 漫游与游戏模块输入独立绑定：`W/S`、方向键、`A/D`、`Shift`、鼠标拖动、滚轮、`M`、`E`、`H`、`B`、`F`、`Esc`；触屏提供虚拟摇杆与环视区域。
 
 ## 七、代码模块分工
@@ -109,7 +109,8 @@
 | 游戏模块 | `games/sipailou-2058/` | 决战四牌楼：2058：完整包（代码、`assets/`、`campus-common/blender/`、README、credits），独立渲染、战役、音频与设置 |
 | 资产 | 各包内 `assets/` | 共享模型、主模块音频与截图、游戏模型 / 音频 / 截图 |
 | 资源 | `vendor/`、各包内 `campus-common/blender/`、`scripts/blender/` | Three.js 本地副本、Blender 源工程与共享工具 |
-| 工具 | `scripts/`、`.github/workflows/` | 本地服务器、站点组装、测试、Pages 部署 |
+| 模块工具与测试 | 各包内 `tools/`、`tests/` | 模块专属脚本与回归测试，随所属包维护 |
+| 共享工具与部署 | `scripts/`、`.github/workflows/` | 本地服务器、站点组装、跨模块 Blender / 音频工具、Pages 部署 |
 
 ## 八、测试与验收
 
@@ -124,12 +125,12 @@ python3 -m http.server 8734 --bind 127.0.0.1
 回归命令：
 
 ```bash
-node scripts/test-paths.mjs          # 道路铺装几何与路缘
-node scripts/test-march.mjs          # 敌人入场评分、绕行与飞行路线
-node scripts/test-walk.cjs           # 需要 Chrome + playwright-core，模拟帧验证可走性与开关门
-python3 scripts/test-campaign.py     # 需要 Chrome + Python Playwright，战役流程
-python3 scripts/test-media.py        # 音频解码、加载与设置持久化
-python3 scripts/test-performance.py  # 固定视角渲染工作量统计
+node campus-common/tests/test-paths.mjs          # 道路铺装几何与路缘
+node games/sipailou-2058/tests/test-march.mjs     # 敌人入场评分、绕行与飞行路线
+node campus-walking/tests/test-walk.cjs           # 需要 Chrome + playwright-core，模拟帧验证可走性与开关门
+python3 games/sipailou-2058/tests/test-campaign.py     # 需要 Chrome + Python Playwright，战役流程
+python3 games/sipailou-2058/tests/test-media.py        # 音频解码、加载与设置持久化
+python3 games/sipailou-2058/tests/test-performance.py  # 固定视角渲染工作量统计
 ```
 
 验收要点：
@@ -142,7 +143,7 @@ python3 scripts/test-performance.py  # 固定视角渲染工作量统计
 
 ## 九、站点构建、部署与资源管理
 
-- `scripts/build-site.sh` 只组装运行时必需文件到 `_site/`：`index.html`、`shell/`、`utils/`、`campus-common/`、`campus-walking/`、`games/`、`vendor/`；并明确排除所有 `campus-common/blender/`、`*.blend`、`*.py` 与 `*.md`，不发布 Blender 源工程与文档。
+- `scripts/build-site.sh` 只组装运行时必需文件到 `_site/`：`index.html`、`shell/`、`utils/`、`campus-common/`、`campus-walking/`、`games/`、`vendor/`；并明确排除各包内的 `blender/`、`tests/`、`tools/`、`*.blend`、`*.py` 与 `*.md`，不发布源工程、测试、工具与文档。
 - `.github/workflows/pages.yml` 在推送到 `main` 或手动触发时通过 GitHub Actions 部署到 GitHub Pages；需在仓库设置中把 Pages Source 设为 GitHub Actions。
 - 所有路径使用相对路径，支持 `/seu/` 子路径和自定义域名；Hash 路由无需 SPA 回退。
 - 资源原则：

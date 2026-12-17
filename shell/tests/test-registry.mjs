@@ -1,9 +1,10 @@
 import assert from 'node:assert/strict'
 import {existsSync, readdirSync, statSync} from 'node:fs'
 import {resolve, sep} from 'node:path'
-import {pathToFileURL} from 'node:url'
+import {fileURLToPath, pathToFileURL} from 'node:url'
 
-const root=resolve(process.argv[2]||'.')
+const repo=fileURLToPath(new URL('../../',import.meta.url))
+const root=resolve(process.argv[2]||repo)
 const url=file=>pathToFileURL(resolve(root,file))
 const {modules,findModule}=await import(url('shell/registry.js'))
 const {parseHash}=await import(url('shell/router.js'))

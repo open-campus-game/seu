@@ -80,6 +80,7 @@ export function campaign({quality,foliage,avenueProps,roots,roads,scene,camera,c
   dispatchTime=2.15
  }
  const saveOptions=()=>storage.setItem('oc.seu.2058.options',JSON.stringify(opts))
+ if(![0,1,2].includes(opts.stability)&&!opts.steady)opts.stability=1
  const gyro=stabilizer(opts,saveOptions,'./games/sipailou-2058/assets/audio/pa-stabilizer.mp3')
  function say(text,seconds=3){
   $('radio').textContent=text;notice=seconds
