@@ -19,14 +19,14 @@
    ```
 3. 修改后运行相关检查：
    ```bash
-    python3 scripts/test-hub.py           # Chrome 与 Python playwright，模拟多游戏目录
-    node scripts/test-paths.mjs
-    node scripts/test-march.mjs
-    node scripts/test-wreckage.mjs
-    node scripts/test-walk.cjs            # 需要 Chrome 与 Node playwright-core
-    python3 scripts/test-sipailou-2058-campaign.py  # 需要 Chrome 与 Python playwright
-    python3 scripts/test-sipailou-2058-media.py
-    bash scripts/build-site.sh _site      # 构建并自检，确认 Blender / 文档未进入站点
+    python3 shell/tests/test-hub.py           # Chrome 与 Python playwright，模拟多游戏目录
+    node campus-common/tests/test-paths.mjs
+    node games/sipailou-2058/tests/test-march.mjs
+    node games/sipailou-2058/tests/test-wreckage.mjs
+    node campus-walking/tests/test-walk.cjs   # 需要 Chrome 与 Node playwright-core
+    python3 games/sipailou-2058/tests/test-campaign.py  # 需要 Chrome 与 Python playwright
+    python3 games/sipailou-2058/tests/test-media.py
+    bash scripts/build-site.sh _site      # 构建并自检，确认 Blender / tests / tools / 文档未进入站点
    ```
 4. 更新文档：校园内容改 `docs/campus/design.md` / `docs/campus/methods.md`，游戏内容改 `games/<game-id>/README.md`。
 5. 提交 Pull Request，说明改动内容、验证方式、素材来源与许可。
@@ -39,11 +39,11 @@ PR 默认只跑静态检查（站点构建、模块注册、路径与碰撞等�
 
 ```bash
 bash scripts/build-site.sh _site/seu
-node scripts/test-registry.mjs _site/seu
-node scripts/test-paths.mjs && node scripts/test-march.mjs && node scripts/test-wreckage.mjs
+node shell/tests/test-registry.mjs _site/seu
+node campus-common/tests/test-paths.mjs && node games/sipailou-2058/tests/test-march.mjs && node games/sipailou-2058/tests/test-wreckage.mjs
 ```
 
-PR 不跑游戏浏览器测试。需要时手动触发 [浏览器回归测试](.github/workflows/browser-tests.yml)，它会并行运行 `test-hub.py`、`test-sipailou-2058-media.py`、`test-armor.py`、`test-armor-autoplay.py`。浏览器检查使用构建产物、模拟 GitHub Pages 子路径，并通过 `?quality=low` 降低软件渲染开销。本地可在仓库根目录复现：
+PR 不跑游戏浏览器测试。需要时手动触发 [浏览器回归测试](.github/workflows/browser-tests.yml)，它会并行运行 `shell/tests/test-hub.py`、`games/sipailou-2058/tests/test-media.py`、`games/campus-armor/tests/test-armor.py`、`games/campus-armor/tests/test-armor-autoplay.py`。浏览器检查使用构建产物、模拟 GitHub Pages 子路径，并通过 `?quality=low` 降低软件渲染开销。本地可在仓库根目录复现：
 
 ```bash
 python3 -m pip install playwright==1.58.0
@@ -56,10 +56,10 @@ python3 -m http.server 8770 --bind 127.0.0.1 --directory _site
 
 ```bash
 export GAME_URL='http://127.0.0.1:8770/seu/?quality=low' BROWSER_CHANNEL=chromium
-python3 scripts/test-hub.py
-python3 scripts/test-sipailou-2058-media.py
-python3 scripts/test-armor.py
-python3 scripts/test-armor-autoplay.py
+python3 shell/tests/test-hub.py
+python3 games/sipailou-2058/tests/test-media.py
+python3 games/campus-armor/tests/test-armor.py
+python3 games/campus-armor/tests/test-armor-autoplay.py
 ```
 
 完整漫游与战役测试仍独立运行。南高院铺装连通性和终战动画断言在基线版本中未通过，修复后再纳入自动检查。自动检查无法判断素材授权，提交者和评审者需核对原始许可。
@@ -72,7 +72,8 @@ python3 scripts/test-armor-autoplay.py
   - `utils/`：通用纯工具。
   - `campus-common/`：第一等共享校园内容包（几何、场景组装 `world.js`、碰撞、共享模型、Blender）。
   - `campus-walking/`：第一等主模块（漫步东南大学：独立渲染、主循环、UI、音频、样式、设置）。
-  - `games/<game-id>/`：独立游戏包，自带代码、`assets/`、`blender/`、`README.md`、`credits.html`。
+  - `games/<game-id>/`：独立游戏包，自带代码、`assets/`、`blender/`、`tools/`、`tests/`、`README.md`、`credits.html`。
+  - 各包的 `tests/` 放模块回归测试，`tools/` 放模块专用生成 / 处理工具；跨模块共享工具留在 `scripts/`（如 `scripts/blender/`、`scripts/audio/`、`scripts/build-site.sh`、`scripts/serve.py`）。
 - **依赖单向**：`shell` 动态加载模块；`campus-walking` / `games/*` 可选复用 `campus-common`；`campus-common` 只依赖 `utils`、`vendor`，**禁止反向依赖任何模块**，也不放 UI、主循环、输入、设置或玩法。
 - **游戏完全自治**：不提取统一游戏框架；每个游戏自己管理渲染器、主循环、输入、HUD、设置、音频与资源。入口导出 `mount(ctx)` 并返回 `unmount()`，退出时必须销毁自己的 canvas、监听器、DOM、音轨与样式；主菜单不感知游戏内部。
 
@@ -89,7 +90,7 @@ python3 scripts/test-armor-autoplay.py
   - 游戏 → `games/<game-id>/assets/{models,audio,images}/` 与 `games/<game-id>/blender/`；
   - 通用 Blender 工具 → `scripts/blender/`（`meshkit.py`、`export-model.py`）。
 - **Blender 约定**：按归属放入对应包，不再平铺；手工修改保存 `.blend` 后用 `scripts/blender/export-model.py` 导出；批量生成脚本会覆盖同名工程；旧版设计及时清理，不留在仓库。
-- **构建排除**：`scripts/build-site.sh` 只复制各包运行时文件，强制排除 `blender/`、`*.blend`、`*.py`、`*.md`；不要把运行时资产放进 `blender/` 或文档目录。
+- **构建排除**：`scripts/build-site.sh` 只复制各包运行时文件，强制排除 `blender/`、`tests/`、`tools/`、`*.blend`、`*.py`、`*.md`；不要把运行时资产放进这些目录。
 - **截图**：只保留当前构建生成的最新实机截图（3–5 张），游戏放在 `games/<game-id>/assets/images/`，文档设计配图放在 `docs/campus/images/`；不提交旧版过程截图、测试图、视频和试听音频。
 - **改动克制**：保持现有紧凑代码风格，不顺手重构无关模块，不引入未使用资产。
 
@@ -106,4 +107,4 @@ python3 scripts/test-armor-autoplay.py
 - [ ] 未提交 `.DS_Store`、`__pycache__`、本地缓存或未授权素材；
 - [ ] 新素材已登记来源与许可，旧版资源已清理；
 - [ ] 已更新对应设计文档、必要测试与当前状态截图；
-- [ ] `bash scripts/build-site.sh _site` 成功，且 `_site` 中不含 `blender/`、`.blend`、`.py`、`.md`。
+- [ ] `bash scripts/build-site.sh _site` 成功，且 `_site` 中不含 `blender/`、`tests/`、`tools/`、`.blend`、`.py`、`.md`。

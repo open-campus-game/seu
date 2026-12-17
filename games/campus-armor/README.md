@@ -8,11 +8,11 @@
 
 ## 当前范围与后续
 
-- 使用共享校园和 steel-frontier 的野牛、灰狼车辆模型，车辆材质按材质合并减少绘制调用，玩家履带动画、引擎与炮击音效及部分烟火效果移植自 steel-frontier。
+- 使用共享校园与本项目的野牛、灰狼车辆模型，车辆材质按材质合并减少绘制调用，玩家履带动画、引擎与炮击音效及部分烟火效果由本模块实现。车辆 Blender 设计文件（`bison.blend`、`wolf.blend`、`motion.py`、`build.py`）位于 [blender/](blender/README.md)。
 - 本阶段敌车原地迎战，炮击使用即时命中。没有敌车寻路、复杂装甲、完整建筑倒塌、战役存档或人物模型。
-- 战斗配乐使用 `scripts/armor-score.py` 混合并放慢项目的 2058 战斗分轨，120 BPM，60 秒循环，适当降低高频电子脉冲并强化铜管，80 kbps 立体声 MP3。开场使用 steel-frontier 远征配乐的合成音频，字幕按乐段切换。从首页进入或直接打开链接时都会尝试播放。浏览器拒绝自动播放时，点击「开启声音」后从当前画面进度播放。暂停、结束和退出时停止，右上角可切换音乐。
-- 语音通过离线生成并随游戏发布，在开场前段开启声音时播放，包含开关麦音效和窄频对讲处理。字幕和静音浏览器环境仍可使用。使用 `python3 scripts/generate-battle-radio.py` 可重新生成本模块和 2058 语音，需配置语音服务与安装 requests、ffmpeg。
+- 战斗配乐使用 `games/campus-armor/tools/armor-score.py` 混合并放慢项目的 2058 战斗分轨，120 BPM，60 秒循环，适当降低高频电子脉冲并强化铜管，80 kbps 立体声 MP3。开场运镜只保留分段字幕与对讲语音，不播放配乐。语音在从首页进入或直接打开链接时都会尝试播放，浏览器拒绝自动播放时点击「开启声音」补播；进入战斗后循环播放战斗配乐，暂停、结束和退出时停止，右上角可切换音乐。
+- 语音通过离线生成并随游戏发布，在开场前段开启声音时播放，包含开关麦音效和窄频对讲处理。字幕和静音浏览器环境仍可使用。使用 `python3 scripts/audio/generate-battle-radio.py` 可重新生成本模块和 2058 语音，需配置语音服务与安装 requests、ffmpeg。
 - 接下来优先用手机真机验证操控、长时间性能、大礼堂周边道路净宽与相机遮挡，再迭代移动敌人、战场音效和后续目标。
-- 模型和语音的再分发授权尚需确认，见 [credits.html](credits.html) 与 [NOTICE.txt](../../NOTICE.txt)。
+- 素材与语音生成说明见 [credits.html](credits.html) 与 [NOTICE.txt](../../NOTICE.txt)。
 
-本地运行 `python3 scripts/serve.py`，访问 `http://127.0.0.1:8769/#/games/campus-armor`。使用 Chrome 和 Python Playwright 执行 `python3 scripts/test-armor.py`。测试在浏览器内临时加入定位与射击接口，验证驾驶、墙体受损、两车击毁、胜利、重试和卸载，发布代码不包含测试接口。
+本地运行 `python3 scripts/serve.py`，访问 `http://127.0.0.1:8769/#/games/campus-armor`。使用 Chrome 和 Python Playwright 执行 `python3 games/campus-armor/tests/test-armor.py`。测试在浏览器内临时加入定位与射击接口，验证驾驶、墙体受损、两车击毁、胜利、重试和卸载，发布代码不包含测试接口。

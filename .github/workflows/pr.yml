@@ -25,9 +25,9 @@ jobs:
       - name: Assemble site and validate registered modules
         run: |
           bash scripts/build-site.sh _site/seu
-          node scripts/test-registry.mjs _site/seu
+          node shell/tests/test-registry.mjs _site/seu
       - name: Check paths, movement and wreckage
         run: |
-          node scripts/test-paths.mjs
-          node scripts/test-march.mjs
-          node scripts/test-wreckage.mjs
+          node campus-common/tests/test-paths.mjs
+          node games/sipailou-2058/tests/test-march.mjs
+          node games/sipailou-2058/tests/test-wreckage.mjs

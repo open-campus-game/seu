@@ -5,7 +5,7 @@ so keep the synthesized masters when available and avoid repeated re-encoding.
 """
 from pathlib import Path
 import subprocess
-root=Path(__file__).resolve().parents[1]
+root=Path(__file__).resolve().parents[3]
 source=root/'games/sipailou-2058/assets/audio'
 out=root/'games/campus-armor/assets/audio/battle.mp3'
 subprocess.run(['ffmpeg','-v','error','-y',

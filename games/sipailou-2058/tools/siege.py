@@ -2,12 +2,16 @@
 from pathlib import Path
 import subprocess, sys
 import numpy as np
+
+root=Path(__file__).resolve().parents[3]
+sys.path.insert(0,str(root/'scripts/audio'))
 from ensemble import clock, sin, hz, noise, env, drum, hit, strings, horn, lift, crack, rng
 
 rate=32000
 beat=.4
 N=48*rate
-root=Path(__file__).resolve().parents[1]
+out=Path(__file__).resolve().parents[1]/'assets/audio'
+out.mkdir(parents=True,exist_ok=True)
 pulse,brass,alarm=[np.zeros((N,2)) for _ in range(3)]
 def put(stem,at,x,level,pan=0):
     i=round(at*beat*rate)%N
@@ -85,4 +89,4 @@ for name,stem in stems:
         stem+=np.roll(dry[:,::-1],round(delay*rate),axis=0)*g
     stem[:]=np.tanh(stem*1.43)*.89
     print(name,np.std(stem),np.max(abs(stem)))
-    subprocess.run(['ffmpeg','-loglevel','error','-y','-f','f32le','-ar',str(rate),'-ac','2','-i','pipe:0','-b:a','144k',str(root/'audio'/(name+'.mp3'))],input=stem.astype('<f4').tobytes(),check=True)
+    subprocess.run(['ffmpeg','-loglevel','error','-y','-f','f32le','-ar',str(rate),'-ac','2','-i','pipe:0','-b:a','144k',str(out/(name+'.mp3'))],input=stem.astype('<f4').tobytes(),check=True)

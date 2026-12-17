@@ -24,7 +24,7 @@ export function mount({container,navigate}){
  scene.fog.color.setHex(0x9cabad);scene.fog.density=.0037
  const controller=new AbortController(),signal=controller.signal,keys=new Set(),ray=new T.Raycaster(),clock=new T.Clock(),v=new T.Vector3()
  const preparedIntro=takeIntroAudio()
- let music=null,introMusic=null,playbackAttempt=0,soundUnlocked=false,musicEnabled=true,radio=null,alive=true,frame=0,state='loading',intro=0,yaw=SPAWN.yaw,turret=0,speed=0,kick=0,fxClock=0,viewDrag=null,hp=100,cooldown=0,kills=0,shotTime=0,player,enemyModels=[],audio=null,mix=null
+ let music=null,playbackAttempt=0,soundUnlocked=false,musicEnabled=true,radio=null,alive=true,frame=0,state='loading',intro=0,yaw=SPAWN.yaw,turret=0,speed=0,kick=0,fxClock=0,viewDrag=null,hp=100,cooldown=0,kills=0,shotTime=0,player,enemyModels=[],audio=null,mix=null
  const enemies=[{x:0,z:55,hp:2},{x:28,z:65,hp:2}]
  const warFX=marchEffects(scene,matchMedia('(pointer:coarse)').matches),introVehicles=[]
  const effects=[],tempMaterials=[],vehicleAssets=[],analog={x:0,y:0}
@@ -35,7 +35,7 @@ export function mount({container,navigate}){
  function center(){keys.clear();analog.x=analog.y=0;q('.stick i').style.transform=''}
  addEventListener('blur',center,{signal})
  q('.exit').onclick=q('.back').onclick=()=>navigate('#/')
- function key(e,down){if(e.repeat)return;if(down&&(!soundUnlocked||!audio||audio.state!=='running')){soundReady();if(state==='intro')playIntroMusic();else if(state==='play')playMusic(.30)}if(['KeyW','KeyA','KeyS','KeyD','KeyQ','KeyE','ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Space'].includes(e.code)){e.preventDefault();down?keys.add(e.code):keys.delete(e.code);if(down&&e.code==='Space'&&state==='play')fire()}if(down&&e.code==='Escape'){if(state==='intro')begin();else if(state==='play')pause()}}
+ function key(e,down){if(e.repeat)return;if(down&&(!soundUnlocked||!audio||audio.state!=='running')){soundReady();if(state==='intro')playBriefing();else if(state==='play')playMusic(.30)}if(['KeyW','KeyA','KeyS','KeyD','KeyQ','KeyE','ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Space'].includes(e.code)){e.preventDefault();down?keys.add(e.code):keys.delete(e.code);if(down&&e.code==='Space'&&state==='play')fire()}if(down&&e.code==='Escape'){if(state==='intro')begin();else if(state==='play')pause()}}
  addEventListener('keydown',e=>key(e,true),{signal});addEventListener('keyup',e=>key(e,false),{signal})
  root.querySelectorAll('[data-key]').forEach(b=>{const code=b.dataset.key;b.addEventListener('pointerdown',e=>{e.preventDefault();b.setPointerCapture(e.pointerId);keys.add(code);soundReady();if(code==='Space'&&state==='play')fire()},{signal});for(const type of ['pointerup','pointercancel','lostpointercapture'])b.addEventListener(type,()=>keys.delete(code),{signal})})
  canvas.addEventListener('pointerdown',e=>{if(state!=='play'||e.button!==0)return;viewDrag={id:e.pointerId,x:e.clientX};canvas.setPointerCapture(e.pointerId)},{signal})
@@ -49,17 +49,14 @@ export function mount({container,navigate}){
  function soundReady(){soundUnlocked=true;q('.sound-unlock').hidden=true;if(!audio){try{audio=new AudioContext();mix=soundscape(audio)}catch{}}audio?.resume().catch(()=>{});if(state==='play'&&musicEnabled&&music?.paused)playMusic(.30)}
  try{musicEnabled=localStorage.getItem('oc.seu.armor.music')!=='off'}catch{}
  function refreshMusicButton(){const button=q('.music-toggle');button.textContent='音乐：'+(musicEnabled?'开':'关');button.setAttribute('aria-pressed',String(musicEnabled))}
- function playIntroMusic(){
-  if(!musicEnabled||!alive||document.hidden||state!=='intro')return
-  if(!introMusic){introMusic=new Audio(BASE+'assets/audio/intro.mp3');introMusic.preload='auto'}
-  const track=introMusic,attempt=++playbackAttempt
-  track.currentTime=Math.min(intro,15.5);track.volume=.43
-  track.play().then(()=>{
-   if(!alive||state!=='intro'||!musicEnabled){track.pause();return}
-   if(attempt!==playbackAttempt)return
+ function playBriefing(){
+  if(!alive||document.hidden||state!=='intro'||intro>=12)return
+  if(!radio){radio=preparedIntro?preparedIntro.track:new Audio(BASE+'assets/audio/briefing.mp3');radio.volume=.8;radio.preload='auto'}
+  if(!radio.paused||radio.ended)return
+  radio.play().then(()=>{
+   if(!alive||state!=='intro'){radio.pause();return}
    soundUnlocked=true;q('.sound-unlock').hidden=true
-   if(intro<12&&!radio){radio=new Audio(BASE+'assets/audio/briefing.mp3');radio.volume=.8;radio.play().catch(()=>{})}
-  }).catch(()=>{if(alive&&state==='intro'&&musicEnabled&&attempt===playbackAttempt)q('.sound-unlock').hidden=false})
+  }).catch(()=>{if(alive&&state==='intro')q('.sound-unlock').hidden=false})
  }
  function playMusic(volume){
   if(!musicEnabled||!alive||document.hidden)return
@@ -69,20 +66,20 @@ export function mount({container,navigate}){
    .catch(()=>{if(alive&&state==='play'&&musicEnabled&&attempt===playbackAttempt)q('.sound-unlock').hidden=false})
  }
 
- function stopMusic(rewind=false){playbackAttempt++;if(introMusic){introMusic.pause();if(rewind)introMusic.currentTime=0}if(music){music.pause();if(rewind)music.currentTime=0}}
- q('.sound-unlock').onclick=()=>{soundReady();if(state==='intro')playIntroMusic();else if(state==='play')playMusic(.30)}
- q('.music-toggle').onclick=()=>{musicEnabled=!musicEnabled;try{localStorage.setItem('oc.seu.armor.music',musicEnabled?'on':'off')}catch{}refreshMusicButton();if(!musicEnabled)stopMusic();else if(state==='intro')playIntroMusic();else if(state==='play')playMusic(.30)}
+ function stopMusic(rewind=false){playbackAttempt++;if(music){music.pause();if(rewind)music.currentTime=0}}
+ q('.sound-unlock').onclick=()=>{soundReady();if(state==='intro')playBriefing();else if(state==='play')playMusic(.30)}
+ q('.music-toggle').onclick=()=>{musicEnabled=!musicEnabled;try{localStorage.setItem('oc.seu.armor.music',musicEnabled?'on':'off')}catch{}refreshMusicButton();if(!musicEnabled)stopMusic();else if(state==='play')playMusic(.30)}
  refreshMusicButton()
- document.addEventListener('visibilitychange',()=>{if(document.hidden)stopMusic();else if(state==='intro')playIntroMusic();else if(state==='play')playMusic(.30)},{signal})
+ document.addEventListener('visibilitychange',()=>{if(document.hidden){stopMusic();if(state==='intro')radio?.pause()}else if(state==='intro'&&radio&&!radio.ended)playBriefing();else if(state==='play')playMusic(.30)},{signal})
  function blast(){mix?.blast('shot',0,0)}
  function status(s){q('.status').textContent=s}
  function playUI(){overlay.hidden=true;q('.cross').hidden=false;q('.info').hidden=false;q('.mobile').hidden=false;q('.subtitle').hidden=true}
- function begin(){radio?.pause();introMusic?.pause();root.classList.remove('cinematic');introVehicles.forEach(v=>{v.visible=false;scene.remove(v)});if(soundUnlocked||navigator.userActivation?.isActive)soundReady();if(!soundUnlocked)q('.sound-unlock').hidden=false;state='play';playMusic(.30);q('.exit').textContent='返回首页';q('.exit').onclick=()=>navigate('#/');keys.clear();if(player){const d=new T.Vector3(-Math.sin(yaw+turret),0,-Math.cos(yaw+turret));camera.position.copy(player.position).addScaledVector(d,-11).add(new T.Vector3(0,5.0,0));camera.lookAt(player.position.x,2,player.position.z)}playUI();status('目标：击毁失控坦克　'+kills+' / 2')}
+ function begin(){radio?.pause();root.classList.remove('cinematic');introVehicles.forEach(v=>{v.visible=false;scene.remove(v)});if(soundUnlocked||navigator.userActivation?.isActive)soundReady();if(!soundUnlocked)q('.sound-unlock').hidden=false;state='play';playMusic(.30);q('.exit').textContent='返回首页';q('.exit').onclick=()=>navigate('#/');keys.clear();if(player){const d=new T.Vector3(-Math.sin(yaw+turret),0,-Math.cos(yaw+turret));camera.position.copy(player.position).addScaledVector(d,-11).add(new T.Vector3(0,5.0,0));camera.lookAt(player.position.x,2,player.position.z)}playUI();status('目标：击毁失控坦克　'+kills+' / 2')}
  function pause(){start.hidden=false;stopMusic();mix?.idle();audio?.suspend().catch(()=>{});state='pause';keys.clear();overlay.hidden=false;message.textContent='行动暂停。';start.textContent='继续行动';start.onclick=begin}
  function startIntro(){introVehicles.forEach(v=>v.visible=true);state='intro';intro=0;overlay.hidden=true;
   q('.subtitle').hidden=false;root.classList.add('cinematic');status('开场运镜 · 按 Esc 跳过');q('.sound-unlock').hidden=true;
-  if(preparedIntro)preparedIntro.ready.then(ok=>{if(!alive||state!=='intro'||!musicEnabled)return;if(ok)introMusic=preparedIntro.track;playIntroMusic()});
-  else playIntroMusic();
+  if(preparedIntro)preparedIntro.ready.then(()=>{if(alive&&state==='intro')playBriefing()});
+  else playBriefing();
  q('.exit').textContent='跳过运镜';q('.exit').onclick=begin}
 
  function beginClean(){radio?.pause();q('.exit').textContent='返回首页';q('.exit').onclick=()=>navigate('#/');begin()}
@@ -114,7 +111,7 @@ export function mount({container,navigate}){
  function simpleModel(gltf,animated=false){const source=gltf.scene,group=new T.Group(),crown=source.getObjectByName('Crown'),animatedParts=new Set();if(animated){const root=source.getObjectByName('bison'),links=[];for(const o of root.children){const m=/^(Port|Starboard)_(\d+)/.exec(o.name);if(!m)continue;links.push({o,side:m[1]==='Port'?-1:1,offset:+m[2]*beltLoop/72});o.traverse(part=>animatedParts.add(part))}if(links.length){const batches=links[0].o.children.filter(o=>o.isMesh).map(o=>{const batch=new T.InstancedMesh(o.geometry,o.material,links.length);batch.frustumCulled=false;group.add(batch);return batch});group.userData.belt={links,batches,travel:{'-1':0,'1':0}}}}source.updateMatrixWorld(true);const top=new Set();crown?.traverse(o=>top.add(o));for(const isTop of [false,true]){const pivot=isTop?new T.Group():group;if(isTop){pivot.name='turret';pivot.position.copy(crown?.getWorldPosition(new T.Vector3())||new T.Vector3());group.add(pivot)}const bins=new Map();source.traverse(o=>{if(!o.isMesh||animatedParts.has(o)||top.has(o)!==isTop)return;const mat=o.material;if(Array.isArray(mat))return;const g=o.geometry.clone().applyMatrix4(o.matrixWorld);if(isTop)g.translate(-pivot.position.x,-pivot.position.y,-pivot.position.z);if(!bins.has(mat))bins.set(mat,[]);bins.get(mat).push(g)});for(const [mat,geos] of bins){const merged=mergeGeometries(geos);geos.forEach(g=>g.dispose());if(merged){const mesh=new T.Mesh(merged,mat);mesh.castShadow=false;pivot.add(mesh)}}}vehicleAssets.push(source,group);return group}
  Promise.all(['bison','wolf'].map(n=>new GLTFLoader().loadAsync(BASE+'assets/models/'+n+'.glb'))).then(models=>{if(!alive)return;models.forEach(model=>model.scene.traverse(o=>{if(o.isMesh)finishVehicle(o.material)}));player=simpleModel(models[0],true);scene.add(player);player.position.set(SPAWN.x,0,SPAWN.z);player.rotation.y=yaw;for(const e of enemies){const m=simpleModel(models[1]);m.position.set(e.x,0,e.z);m.rotation.y=Math.PI/2;scene.add(m);enemyModels.push(m)}for(const [x,z,a] of [[0,210,0],[0,170,0],[0,125,0],[15,72,0],[70,72,-1.57],[98,105,0]]){const m=enemyModels[0].clone();m.position.set(x,0,z);m.rotation.y=a;m.visible=false;scene.add(m);introVehicles.push(m)}start.disabled=false;startIntro();}).catch(err=>{console.error(err);overlay.hidden=false;message.textContent='车辆模型加载失败，请返回首页重试。';status('加载失败')})
  function loop(){frame=requestAnimationFrame(loop);const dt=Math.min(clock.getDelta(),.05);if(state==='intro'||state==='play')fxClock+=dt;if(state==='intro'){
-  intro=introMusic&&!introMusic.paused&&introMusic.currentTime>0?Math.max(intro,introMusic.currentTime):intro+dt;introVehicles.forEach((m,i)=>{m.position.x+=i===4?dt*2.5:0;m.position.z-=i===4?0:dt*(2+i*.12)})
+  intro+=dt;introVehicles.forEach((m,i)=>{m.position.x+=i===4?dt*2.5:0;m.position.z-=i===4?0:dt*(2+i*.12)})
   const shot=Math.min(3,Math.floor(intro/4)),t=Math.min(1,(intro-shot*4)/4)
   if(shot===0){camera.position.set(126-36*t,66-6*t,140-20*t);camera.lookAt(-1,12,0)}
   else if(shot===1){camera.position.set(10-10*t,50-17*t,58+48*t);camera.lookAt(0,2,165)}
@@ -127,5 +124,5 @@ export function mount({container,navigate}){
  if(state==='play'&&player){const axis=(...codes)=>codes.some(k=>keys.has(k));const targetSpeed=T.MathUtils.clamp(Number(axis('KeyW','ArrowUp'))-Number(axis('KeyS','ArrowDown'))+analog.y,-1,1)*7;speed=T.MathUtils.damp(speed,targetSpeed,targetSpeed?1.6:5,dt);mix?.drive(speed,false,Number(axis('KeyA','KeyD')));const turn=T.MathUtils.clamp(Number(axis('KeyA','ArrowLeft'))-Number(axis('KeyD','ArrowRight'))-analog.x,-1,1)*dt*.85;yaw+=turn;turret+=(Number(axis('KeyQ'))-Number(axis('KeyE')))*dt*1.1;const dx=-Math.sin(yaw)*speed*dt,dz=-Math.cos(yaw)*speed*dt;if(freeVehicle(player.position.x+dx,player.position.z,yaw))player.position.x+=dx;if(freeVehicle(player.position.x,player.position.z+dz,yaw))player.position.z+=dz;player.rotation.y=yaw;player.getObjectByName('turret').rotation.y=turret;const track=player.userData.belt;if(track){for(const side of [-1,1])track.travel[side]+=speed*dt+side*1.43*turn;track.links.forEach(({o,side,offset},i)=>{belt(o,offset-track.travel[side]);o.updateMatrix();for(const batch of track.batches)batch.setMatrixAt(i,o.matrix)});for(const batch of track.batches)batch.instanceMatrix.needsUpdate=true}cooldown=Math.max(0,cooldown-dt);q('.reload').textContent=cooldown?cooldown.toFixed(1)+' 秒':'就绪';if(keys.has('Space'))fire();const dir=new T.Vector3(-Math.sin(yaw+turret),0,-Math.cos(yaw+turret));kick*=Math.exp(-dt*6);let distance=11;for(let d=2;d<distance;d+=.6){if(!world.free(player.position.x-dir.x*d,player.position.z-dir.z*d)){distance=Math.max(3,d-.7);break}}v.copy(player.position).addScaledVector(dir,-distance-kick*.5).add(new T.Vector3(0,2.4+distance*.32,0));camera.position.lerp(v,1-Math.exp(-dt*5));camera.lookAt(player.position.x,2,player.position.z);world.sun.target.position.set(player.position.x,0,player.position.z);world.sun.position.copy(world.sun.target.position).add(new T.Vector3(-79,61,-51));camera.updateMatrixWorld();const aim=player.position.clone().add(new T.Vector3(0,2.1,0)).addScaledVector(dir,90).project(camera);const cross=q('.cross');cross.style.left=(aim.x*.5+.5)*100+'%';cross.style.top=(-aim.y*.5+.5)*100+'%';const targets=q('.targets');targets.innerHTML='';enemies.forEach((e,i)=>{if(!e.hp)return;const pos=enemyModels[i].position.clone().add(new T.Vector3(0,4.6,0)).project(camera);if(pos.z>=1||Math.abs(pos.x)>1||Math.abs(pos.y)>1)return;const marker=document.createElement('span');marker.className='target';marker.textContent='▾ 失控坦克';marker.style.left=(pos.x*.5+.5)*100+'%';marker.style.top=(-pos.y*.5+.5)*100+'%';targets.append(marker)});enemies.forEach((e,i)=>{if(!e.hp)return;const m=enemyModels[i];const dx=player.position.x-e.x,dz=player.position.z-e.z,dist=Math.hypot(dx,dz);m.rotation.y=Math.atan2(-dx,-dz);e.cool=(e.cool??5)-dt;if(dist<65&&e.cool<=0){e.cool=5;warFX.emit(e.x,2,-e.z,m.rotation.y,fxClock,false);mix?.blast('shot',dist,0);const direction=new T.Vector3(dx,0,dz).normalize();ray.set(new T.Vector3(e.x,2,e.z),direction);ray.far=dist;const wall=ray.intersectObjects(scene.children.filter(o=>o!==player&&!enemyModels.includes(o)&&o!==world.sky&&!effects.some(x=>x.obj===o)),true).find(h=>h.object.isMesh&&!h.object.material?.transparent);if(!wall){hp=Math.max(0,hp-15);warFX.emit(player.position.x,2,-player.position.z,m.rotation.y,fxClock,false);mix?.blast('impact',0,0);q('.hp').textContent=hp;smoke(player.position.clone().add(new T.Vector3(0,2,0)));if(!hp)showEnd(false)}}})}
  for(let i=effects.length-1;i>=0;i--){const e=effects[i];e.life-=dt;if(e.type==='tracer')e.obj.material.opacity=Math.max(0,e.life/.14);if(e.type==='flash'){e.obj.scale.addScalar(dt*3);e.obj.material.opacity=Math.max(0,e.life)}if(e.life<=0){scene.remove(e.obj);e.obj.geometry.dispose();e.obj.material.dispose();effects.splice(i,1)}}warFX.update(fxClock,0,camera);renderer.render(scene,camera)}
  loop()
- return {unmount(){alive=false;cancelAnimationFrame(frame);controller.abort();resizeObserver.disconnect();radio?.pause();stopMusic(true);warFX.dispose();for(const track of [music,introMusic])if(track){track.removeAttribute('src');track.load()}audio?.close();style.remove();scene.traverse(o=>{o.geometry?.dispose();const mats=Array.isArray(o.material)?o.material:[o.material];for(const m of mats){if(!m)continue;for(const value of Object.values(m))if(value?.isTexture)value.dispose();m.dispose()}});renderer.dispose();renderer.forceContextLoss?.();container.innerHTML=''}}
+ return {unmount(){alive=false;cancelAnimationFrame(frame);controller.abort();resizeObserver.disconnect();radio?.pause();stopMusic(true);warFX.dispose();for(const track of [music,radio])if(track){track.removeAttribute('src');track.load()}audio?.close();style.remove();scene.traverse(o=>{o.geometry?.dispose();const mats=Array.isArray(o.material)?o.material:[o.material];for(const m of mats){if(!m)continue;for(const value of Object.values(m))if(value?.isTexture)value.dispose();m.dispose()}});renderer.dispose();renderer.forceContextLoss?.();container.innerHTML=''}}
 }

@@ -1,4 +1,4 @@
-// With local server running and playwright-core installed, run node scripts/test-walk.cjs.
+// With local server running and playwright-core installed, run node campus-walking/tests/test-walk.cjs.
 const {chromium}=require('playwright-core')
 const assert=require('node:assert/strict')
 ;(async()=>{

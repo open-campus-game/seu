@@ -7,7 +7,7 @@
 - `avenue-lamp.blend`、`props.py`：路灯
 - `repair-room.blend`、`repair-room.py`：维修店
 
-通用工具在 `scripts/blender/`（`meshkit.py`、`export-model.py`）。在仓库根目录执行：
+通用工具在 `scripts/blender/`（`meshkit.py`、`export-model.py`），几何数据导出脚本在 `campus-common/tools/export.mjs`。在仓库根目录执行：
 
 ```bash
 # 生成校园基础工程与大礼堂 GLB（会覆盖 sipailou.blend 与 hall.glb）

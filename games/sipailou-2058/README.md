@@ -124,7 +124,7 @@
 - **音频体积**：战役音乐为 32 kHz 立体声 MP3，四条音乐各 80 kbps，雨声 64 kbps。保留 48 秒和对齐的解码采样数，压缩是有损的。当前文件由之前的 MP3 重新编码，今后重新制作时宜从合成源直接导出，避免多次有损编码。
 - **广播与配音**：南门、大礼堂、前工院、西操场各有校园广播；战役与漫游使用短句中文合成配音，带电台收发声；广播播放时配乐降至约 72% 音量。
 - **空间与脚步**：不同地面脚步声、室内外混响差异、引擎远近与飞越声像；礼堂钟声作为剧情信号保留。
-- **音频生成**：音频生成脚本位于 `scripts/`（`siege.py`、`campus.py`、`score.py`、`radio.py`、`generate-battle-radio.py`），独立音量设置随站点保存。
+- **音频生成**：战斗分轨由本模块 `tools/siege.py` 生成，漫游配乐由 `campus-walking/tools/campus.py` 生成；跨模块共享的雨声、广播与战斗语音脚本位于 `scripts/audio/`（`score.py`、`radio.py`、`generate-battle-radio.py`），独立音量设置随站点保存。
 
 ## 七、性能与发布
 
@@ -150,5 +150,5 @@
 
 - **敌人与装备导出**：在 Blender 中编辑对应 `.blend` 后执行 `blender -b games/sipailou-2058/blender/<name>.blend --python-exit-code 1 -P scripts/blender/export-model.py`；批量生成脚本（如 `games/sipailou-2058/blender/armada.py`、`field.py`、`crystal.py`，以及校园共享的 `campus-common/blender/props.py`、`repair-room.py`）会覆盖对应工程，手改后应使用单件导出。
 - **远景模型**：运行 `blender -b --disable-autoexec --python-exit-code 1 -P games/sipailou-2058/blender/distance.py` 更新 `games/sipailou-2058/assets/models/distant-units.glb`。
-- **音频**：`scripts/siege.py` 生成四条战斗分轨，`scripts/campus.py` 生成漫游配乐，`scripts/score.py` 生成环境雨声，`scripts/radio.py` 生成校园广播；`scripts/test-sipailou-2058-media.py` 检查加载、解码、静音问题与暂停逻辑。
-- **回归测试**：`python3 scripts/test-sipailou-2058-campaign.py`（需本地服务器、Chrome 与 Python Playwright），检查进门、开火、暂停、失败重试与两种支线顺序；`python3 scripts/test-sipailou-2058-performance.py` 统计渲染工作量。
+- **音频**：`games/sipailou-2058/tools/siege.py` 生成四条战斗分轨，`campus-walking/tools/campus.py` 生成漫游配乐，`scripts/audio/score.py` 生成环境雨声，`scripts/audio/radio.py` 生成校园广播；`games/sipailou-2058/tests/test-media.py` 检查加载、解码、静音问题与暂停逻辑。
+- **回归测试**：`python3 games/sipailou-2058/tests/test-campaign.py`（需本地服务器、Chrome 与 Python Playwright），检查进门、开火、暂停、失败重试与两种支线顺序；`python3 games/sipailou-2058/tests/test-performance.py` 统计渲染工作量。

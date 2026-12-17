@@ -20,10 +20,10 @@ jobs:
       max-parallel: 4
       matrix:
         script:
-          - test-hub.py
-          - test-sipailou-2058-media.py
-          - test-armor.py
-          - test-armor-autoplay.py
+          - shell/tests/test-hub.py
+          - games/sipailou-2058/tests/test-media.py
+          - games/campus-armor/tests/test-armor.py
+          - games/campus-armor/tests/test-armor-autoplay.py
     steps:
       - uses: actions/checkout@v4
         with:
@@ -45,4 +45,4 @@ jobs:
           server=$!
           trap 'kill "$server"' EXIT
           curl --retry 8 --retry-connrefused --retry-delay 1 -fsS "$GAME_URL" -o /dev/null
-          python scripts/${{ matrix.script }}
+          python "${{ matrix.script }}"

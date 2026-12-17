@@ -1,8 +1,11 @@
 # Sunrise on the Avenue. D major, 24 bars at 120 BPM.
-from ensemble import drum, strings, horn, hit, rate
-import numpy as np
 from pathlib import Path
-import subprocess
+import subprocess, sys
+import numpy as np
+
+root=Path(__file__).resolve().parents[2]
+sys.path.insert(0,str(root/'scripts/audio'))
+from ensemble import drum, strings, horn, hit, rate
 
 score=np.zeros((48*rate,2))
 def play(at,wave,level,pan=0):
@@ -34,5 +37,6 @@ for bar in range(24):
 dry=score.copy()
 for delay,g in [(.053,.14),(.132,.1),(.26,.08),(.44,.05)]:
     score+=np.roll(dry[:,::-1],round(delay*rate),axis=0)*g
-out=Path(__file__).resolve().parents[1]/'audio/campus.mp3'
+out=Path(__file__).resolve().parents[1]/'assets/audio/campus.mp3'
+out.parent.mkdir(parents=True,exist_ok=True)
 subprocess.run(['ffmpeg','-loglevel','error','-y','-f','f32le','-ar',str(rate),'-ac','2','-i','pipe:0','-b:a','144k',str(out)],input=np.tanh(score*1.45).astype('<f4').tobytes(),check=True)

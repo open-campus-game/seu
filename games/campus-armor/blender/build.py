@@ -1,11 +1,12 @@
-"""blender -b -t 6 -P art/build.py -- bison (or wolf)"""
+"""blender -b -t 6 -P games/campus-armor/blender/build.py -- bison|wolf [--save-only]"""
 import bpy as b, sys, math
 from math import sin,cos,pi
 from mathutils import Vector, Matrix
 from pathlib import Path
 root=Path(__file__).resolve().parent
-kind=sys.argv[-1]
-assert kind in ('bison','wolf')
+args=sys.argv[sys.argv.index('--')+1:] if '--' in sys.argv else sys.argv[1:]
+kind=next((arg for arg in args if arg in ('bison','wolf')),None)
+assert kind, 'pass bison or wolf after --'
 wolf=kind=='wolf'
 b.ops.wm.read_factory_settings(use_empty=True)
 scene=b.context.scene
@@ -219,28 +220,9 @@ for s in (-1,1):
  for z in (.9,1.29):box((s*.762,-3.073,z),(.043,.135,.043),bare)
 finish('Hardware',width=.004)
 b.ops.object.select_all(action='SELECT')
-b.ops.export_scene.gltf(filepath=str(root.parent/'assets'/(kind+'.glb')),use_selection=True,export_apply=True,export_animations=False)
-# Separate Blender test yard
-if not wolf:
- soil=material('Damp clay',(.105,.087,.063),.06,.59)
- stripe=material('Gravel',(.148,.119,.089),.06,.74)
- box((0,0,-.116),(156,156,.224),soil)
- for i in range(-12,13):
-  for s in (-1,1):
-   box((1.43*s,5*i,-.011),(.811,4.991,.02),stripe)
-   x=6*s
-   box((x,5*i,.352),(.177,.177,.704),deep)
-   box((x,5*i,.605),(.19,.19,.149),ivory)
-   box((x,5*i,.711),(.19,.19,.07),red)
- import random
- random.seed(7)
- for i in range(950):
-  x=random.uniform(-35,35);y=random.uniform(-55,55);d=random.uniform(.028,.163)
-  box((x,y,0),(d*1.4,d,.025),stripe if i%2 else deep,(0,0,x))
- yard=finish('Yard',None,width=0)
- b.ops.object.select_all(action='DESELECT');yard.select_set(True)
- b.ops.export_scene.gltf(filepath=str(root.parent/'assets/yard.glb'),use_selection=True)
- b.data.objects.remove(yard,do_unlink=True)
+models=root.parent/'assets/models'
+models.mkdir(parents=True,exist_ok=True)
+b.ops.export_scene.gltf(filepath=str(models/(kind+'.glb')),use_selection=True,export_apply=True,export_animations=False)
 # Look development
 ground=material('Wet earth',(.067,.054,.04),.06,.29)
 box((0,0,-.112),(200,200,.216),ground)
@@ -278,8 +260,9 @@ for i,(name,pos,lens,target) in enumerate([('rear',(7,-10,5.73),51,(0,0,1.35)),(
  if not i:
   b.context.preferences.filepaths.save_version=0
   cam.rotation_mode="QUATERNION"
-  b.ops.wm.save_as_mainfile(filepath=str(root/'vehicles'/(kind+'.blend')))
-  if "--save-only" in sys.argv:break
+  b.ops.wm.save_as_mainfile(filepath=str(root/(kind+'.blend')))
+  if "--save-only" in args:break
   cam.animation_data_clear();cam.rotation_mode="XYZ"
+ (root/'review').mkdir(exist_ok=True)
  scene.render.filepath=str(root/'review'/(kind+'-'+name+'.png'))
  b.ops.render.render(write_still=True)

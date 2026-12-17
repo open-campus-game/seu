@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import {around,entrance,flyby} from '../games/sipailou-2058/march.js'
+import {around,entrance,flyby} from '../march.js'
 const start={x:0,z:0},goal={x:6,z:0}
 const free=(x,z)=>Math.abs(x-3)>.5||Math.abs(z)>1.5
 function sight(a,b){

@@ -27,16 +27,17 @@ with sync_playwright() as pw:
         page.get_by_text('跳过运镜',exact=True).wait_for(timeout=90000)
         if policy=='user-gesture-required':
             page.get_by_text('开启声音',exact=True).wait_for(timeout=TIMEOUT)
-            assert page.evaluate("testAudio.find(a=>a.src.includes('intro.mp3')).paused")
+            assert not page.evaluate("testAudio.some(a=>a.src.includes('briefing.mp3')&&!a.paused)")
             page.get_by_text('开启声音',exact=True).click()
         # If the slow software renderer lets the 16 s intro finish before this
-        # check, currentTime > 0 still proves the track played.
+        # check, currentTime > 0 still proves the voice clip played.
         page.wait_for_function(
-            "testAudio.some(a=>a.src.includes('intro.mp3')&&(!a.paused||a.currentTime>0))",
+            "testAudio.some(a=>a.src.includes('briefing.mp3')&&(!a.paused||a.currentTime>0))",
             timeout=TIMEOUT)
         assert page.locator('.sound-unlock').is_hidden()
         if page.locator('.exit').inner_text()=='跳过运镜':
             page.locator('.exit').click()
         page.wait_for_function("testAudio.some(a=>a.src.includes('battle.mp3')&&!a.paused)",timeout=TIMEOUT)
+        assert page.evaluate("testAudio.every(a=>!a.src.includes('intro.mp3'))")
         assert not errors,errors
         browser.close()
