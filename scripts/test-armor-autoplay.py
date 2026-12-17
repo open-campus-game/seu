@@ -30,7 +30,8 @@ with sync_playwright() as pw:
             page.get_by_text('开启声音',exact=True).click()
         page.wait_for_function("testAudio.some(a=>a.src.includes('intro.mp3')&&!a.paused)",timeout=10000)
         assert page.locator('.sound-unlock').is_hidden()
-        page.locator('.exit').click()
+        if page.locator('.exit').inner_text()=='跳过运镜':
+            page.locator('.exit').click()
         page.wait_for_function("testAudio.some(a=>a.src.includes('battle.mp3')&&!a.paused)",timeout=10000)
         assert not errors,errors
         browser.close()

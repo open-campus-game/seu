@@ -5,6 +5,7 @@ import {belt,loop as beltLoop} from './belt.js'
 import {soundscape} from './sound.js'
 import {marchEffects} from './effects.js'
 import {takeIntroAudio} from './intro-audio.js'
+import {level} from '../../utils/quality.js'
 import {buildCampusWorld} from '../../campus-common/world.js'
 
 const template=`<div class="armor"><canvas></canvas><div class="top"><div class="objective">四牌楼：失控的装甲<small class="status">正在准备车辆…</small></div><div class="actions"><button class="sound-unlock" hidden>开启声音</button><button class="music-toggle" aria-pressed="true">音乐：开</button><button class="exit">返回首页</button></div></div><div class="cross" hidden><span></span></div><div class="targets" aria-hidden="true"></div><div class="subtitle" hidden></div><div class="info" hidden>装甲 <b class="hp">100</b>　 /　 炮弹 <b class="reload">就绪</b><br><small>WASD 驾驶 · Q/E 或拖动瞄准 · 空格开火</small></div><div class="mobile" hidden><div class="stick" aria-label="驾驶摇杆"><i></i></div><div class="aim"><button data-key="KeyQ">炮塔 ←</button><button data-key="Space">开火</button><button data-key="KeyE">炮塔 →</button></div></div><div class="overlay" hidden><div class="panel"><h1>四牌楼：失控的装甲</h1><p class="message">正在集结车辆…</p><button class="primary start" hidden disabled>继续</button><button class="back">返回首页</button></div></div></div>`
@@ -17,7 +18,7 @@ export function mount({container,navigate}){
  const renderer=new T.WebGLRenderer({canvas,antialias:!matchMedia('(pointer:coarse)').matches})
  renderer.setPixelRatio(Math.min(devicePixelRatio,1.4));renderer.outputColorSpace=T.SRGBColorSpace;renderer.toneMapping=T.ACESFilmicToneMapping
  const scene=new T.Scene(),camera=new T.PerspectiveCamera(44,1,.2,1200)
- const world=buildCampusWorld({scene,camera,renderer,canvas,preset:matchMedia('(pointer:coarse)').matches?'low':'medium',battle:false,onDirty:()=>{renderer.shadowMap.needsUpdate=true}})
+ const world=buildCampusWorld({scene,camera,renderer,canvas,preset:level(undefined,matchMedia('(pointer:coarse)').matches?'low':'medium'),battle:false,onDirty:()=>{renderer.shadowMap.needsUpdate=true}})
  renderer.shadowMap.autoUpdate=true
  world.ambient.intensity=1.87;world.ambient.color.setHex(0xdceaff);world.ambient.groundColor.setHex(0x988271);world.sun.color.setHex(0xffda9a);world.sun.intensity=3.0;world.sun.target.position.set(SPAWN.x,0,SPAWN.z);world.sun.position.set(SPAWN.x-79,61,SPAWN.z-51)
  scene.fog.color.setHex(0x9cabad);scene.fog.density=.0037
