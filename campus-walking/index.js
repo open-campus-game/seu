@@ -13,7 +13,7 @@ export function mount(ctx){
  const styleLink=document.createElement('link')
  styleLink.rel='stylesheet';styleLink.href='./campus-walking/styles.css'
  document.head.append(styleLink)
- container.innerHTML=`<main hidden><i id="walkDot" aria-hidden="true"></i><button id="doorHint" hidden style="position:fixed;bottom:108px;left:50%;transform:translateX(-50%);padding:12px 20px;background:#f5ead4f5;border-radius:6px"></button><div class="toolbar"><header><div><b>漫步东南大学</b><small>AI开放世界校园 · 四牌楼</small></div><span id="spot">南大门</span></header>
+ container.innerHTML=`<main hidden><i id="walkDot" aria-hidden="true"></i><button id="doorHint" hidden style="position:fixed;bottom:108px;left:50%;transform:translateX(-50%);padding:12px 20px;background:#f5ead4f5;border-radius:6px"></button><div class="toolbar"><header><div><b>漫步东南大学</b><small>SIPAILOU · 南京</small></div><span id="spot">南大门</span></header>
 <nav><button class="home">主菜单</button><button id="bird">俯瞰<span> · B</span></button><button id="stability" aria-label="陀螺稳定系统">稳定</button><button id="guide">校园图<span>　M</span></button><button id="story">建筑志<span>　E</span></button></nav></div>
 <footer><span><kbd>W S</kbd>　前后</span><span><kbd>A D</kbd>　转向</span><span><kbd>Shift</kbd>　慢走</span>拖动环视　滚轮变焦<span><kbd>H</kbd>　隐藏界面</span></footer>
 <div id="pad" aria-label="上下前后走，左右转向"><span style="top:3%">▲</span><span style="bottom:3%">▼</span><span style="left:5%">◀</span><span style="right:5%">▶</span><i></i></div>
