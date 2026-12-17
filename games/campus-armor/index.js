@@ -548,10 +548,6 @@ export function mount({ container, navigate }) {
     status('开场运镜 · 按 Esc 跳过')
     q('.sound-unlock').hidden = true
     playBriefing()
-    if (preparedIntro)
-      preparedIntro.ready.then(() => {
-        if (alive && state === 'intro' && radio?.paused && !radio.ended) playBriefing()
-      })
     q('.exit').textContent = '跳过运镜'
     q('.exit').onclick = begin
     if (highest) {

@@ -1,6 +1,5 @@
 import { primeAudio } from '../../utils/game-audio.js'
-// Prime the opening briefing during the user's launcher click so browsers
-// can carry playback permission across the asynchronous module load.
+// Preload the opening media during the launcher click without making sound.
 let prepared = null
 export function prepareIntroAudio() {
   primeAudio('campus-armor')
@@ -10,17 +9,7 @@ export function prepareIntroAudio() {
   const music = new Audio('./games/campus-armor/assets/audio/battle.mp3')
   music.preload = 'auto'
   music.loop = true
-  // Never let a second track interrupt the radio on single-stream devices.
-  const entry = { track, music, ready: null }
-  entry.ready = track
-    .play()
-    .then(() => {
-      track.pause()
-      track.currentTime = 0
-      return true
-    })
-    .catch(() => false)
-  prepared = entry
+  prepared = { track, music }
 }
 export function takeIntroAudio() {
   const entry = prepared
