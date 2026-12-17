@@ -8,57 +8,49 @@
 | --- | --- |
 | [开放校园 · 东南大学 总体设计方案](campus/design.md) | 开放校园的定位、从整体到局部的校园空间设计、漫游体验、平台边界与长期路线 |
 | [开放校园 · 设计方法与制作流程](campus/methods.md) | 资料考证与精度标准、尺度定位、建模管线、材质光照、性能分级、碰撞与测试方法、资源与托管 |
-| [游戏模块 · 总览与扩展方向](games/README.md) | 游戏模块如何附加在开放校园之上，以及未来可扩展的 RPG、剧情、解谜等主题方向 |
-| [游戏模块 · 四牌楼 2058](games/sipailou-2058/README.md) | 当前已有的第一人称战役模块完整设计文档 |
-| [四牌楼 2058 · 模型来源与许可](games/sipailou-2058/credits.html) | 游戏内「模型来源与许可」页面，发布站点时同步输出为 `docs/games/sipailou-2058/credits.html` 与兼容别名 `docs/credits-2058.html` |
+| [游戏模块 · 总览与扩展方向](../games/README.md) | 游戏模块如何附加在开放校园之上，以及未来可扩展的 RPG、剧情、解谜等主题方向 |
+| [游戏模块 · 四牌楼 2058](../games/sipailou-2058/README.md) | 当前已有的第一人称战役模块完整设计文档 |
+| [四牌楼 2058 · 模型来源与许可](../games/sipailou-2058/credits.html) | 游戏运行时引用的模型许可页，随站点输出到 `games/sipailou-2058/credits.html`（并保留旧别名 `docs/credits-2058.html`） |
 
 ## 目录规范
 
 ```
-src/
+/
+├── index.html                 # 启动入口
 ├── shell/                     # 平台启动壳：静态截图主菜单、路由、模块加载
 ├── utils/                     # 通用纯工具：存储、稳定辅助、画质档位、表面细节
-├── campus-common/             # 共享校园内容库：几何、建筑、场景组装与碰撞查询
-├── campus-walking/            # 主模块：漫步东南大学（独立渲染、漫游、UI、音频、设置）
-├── games/                     # 可扩展的游戏模块
-│   └── sipailou-2058/         # 决战四牌楼：2058（独立渲染、HUD、战斗、音频、设置）
-└── vendor/                    # Three.js 等本地依赖
-
-assets/
-├── campus-common/             # 共享校园模型（大礼堂、南门、路灯、维修店、字牌）
-├── campus-walking/            # 主模块音频与静态截图
-└── games/sipailou-2058/       # 游戏模型、音频、截图与许可页
-
-blender/
-├── README.md                  # Blender 资产定位、分层与导出约定
-├── tools/                     # 通用工具：meshkit.py、export-model.py
-├── campus-common/             # 校园共享模型源工程与生成器（建筑、南门、路灯、维修店）
-└── games/                     # 游戏专属模型源工程与生成器
-    └── sipailou-2058/
-
-docs/
-├── README.md                  # 文档总览与目录约定
-├── campus/                    # 校园本体（每个校园一套）
-│   ├── design.md              # 总体设计方案：从整体到局部
-│   ├── methods.md             # 设计方法与制作流程
-│   └── images/                # 当前有效的校园建模截图（控制数量）
-└── games/                     # 游戏模块（可挂多个）
-    ├── README.md              # 游戏模块总纲、接入原则与扩展方向
-    └── <game-id>/             # 每个游戏一个子目录，小写短横线命名
-        ├── README.md          # 该游戏的设计文档
-        ├── credits.html       # 该游戏运行时会引用的模型/素材许可页（按需）
-        └── images/            # 该游戏最新状态的少量截图
+├── campus-common/             # 第一等：共享校园内容包（所有模块可复用）
+│   ├── *.js                   # 几何、建筑、场景组装 world.js、碰撞查询
+│   ├── assets/models/         # 共享校园模型（大礼堂、南门、路灯、维修店、字牌）
+│   └── blender/               # 校园共享 Blender 源工程与生成脚本
+├── campus-walking/            # 第一等主模块：漫步东南大学
+│   ├── index.js / audio.js / styles.css
+│   └── assets/                # 漫游音频与静态截图
+├── games/                     # 可扩展游戏层
+│   ├── README.md              # 游戏模块总纲、接入原则与扩展方向
+│   └── sipailou-2058/         # 每个游戏一个独立完整包
+│       ├── README.md          # 游戏设计文档
+│       ├── credits.html       # 运行时模型许可页
+│       ├── index.js / *.js / styles.css / audio.js
+│       ├── assets/            # models / audio / images
+│       └── blender/           # 游戏专属 Blender 源工程与生成脚本
+├── scripts/blender/           # 通用 Blender 工具：meshkit.py、export-model.py
+├── docs/                      # 跨模块文档
+│   ├── README.md              # 文档总览与目录约定
+│   └── campus/                # 校园本体设计、方法与配图
+├── vendor/                    # Three.js 等本地依赖
+└── scripts/                   # 本地服务器、站点组装、测试、音频生成
 ```
-### 组织与命名约定
+
+## 组织与命名约定
 
 - **组织**：`open-campus-game`（开放校园），面向多所校园、多种游戏玩法的开源共建计划。
 - **仓库**：每个校园一个仓库，仓库名使用学校简称（如本仓库 `seu`）；标题统一为「开放校园 · 学校名」，本仓库即「开放校园 · 东南大学」。
-- **校园文档**：校园本体的设计、方法与图片统一放在 `docs/campus/`；不按开发轮次分文件，而是按「整体 → 局部」的空间与主题顺序叙述。
-- **游戏文档**：每个游戏放在 `docs/games/<game-id>/`，与校园风光文档分离；设计文档、许可页和最新截图都收在该目录内。
-- **代码与文档对应**：游戏统一放在 `src/games/<game-id>/`、`assets/games/<game-id>/`、`docs/games/<game-id>/`，三处使用同一个 game-id。
-- **第一等公民**：`campus-common`（共享校园内容）与 `campus-walking`（校园漫步主模块）在校级目录与资产目录中同级；游戏模块放在 `games/` 下，作为可扩展层。
+- **第一等公民**：`campus-common`（共享校园内容包）与 `campus-walking`（校园漫步主模块）位于顶层；游戏放在 `games/<game-id>/` 下，作为可扩展层。
+- **完全内聚**：每个包自带代码、资源、Blender 源工程与许可 / 设计文档；复制一个包目录即可理解或迁移该模块。
+- **依赖方向**：`shell` 动态加载模块 → `campus-walking` / `games/*` → 可选复用 `campus-common`（纯校园内容）→ `utils` / `vendor`。`campus-common` 不反向依赖任何模块，也不包含 UI、主循环、输入、设置或游戏玩法。
 - **模块自治**：主模块与游戏模块各自持有渲染器、主循环、输入、界面、音频与设置；不共享游戏框架，不设跨会话存档。
-- **根 README**：保持简短，只讲三件事——简介（含 1–2 张当前校园建模图）、玩法与未来扩展、如何贡献。
+- **构建排除**：`scripts/build-site.sh` 只发布运行时文件，明确排除各包内的 `blender/`、`*.blend`、`*.py` 与 `*.md`；Blender 源工程不会进入 `_site`。
 - **截图原则**：只保留当前有效、能代表最新状态的少量截图；旧版本过程截图、测试图、视频和过程音频不进入仓库。
 
 ## 模块边界
@@ -66,4 +58,4 @@ docs/
 - **开放校园本体**：空间、建筑、道路、景观、光照、环境声、校园地图、建筑志与第一人称漫游。默认入口即进入校园漫游，不包含任务、武器或敌人。
 - **游戏模块**：建立在校园世界之上的独立微应用。模块通过主菜单卡片或独立路由进入，拥有自己的渲染器、主循环、操控、界面、设置与音频；不提供跨会话存档，退出后销毁自身画布与监听器并回到主菜单。
 
-后续新增校园内容时更新 `docs/campus/design.md` 与 `docs/campus/methods.md`；新增或调整游戏玩法时在 `docs/games/<game-id>/` 下维护，并同步更新 `docs/games/README.md` 的模块列表。
+后续新增校园内容时更新 `docs/campus/design.md` 与 `docs/campus/methods.md`；新增或调整游戏玩法时在 `games/<game-id>/` 下维护，并同步更新 `games/README.md` 的模块列表。

@@ -36,7 +36,7 @@
    python3 scripts/test-media.py
    ```
 
-4. 更新文档：校园内容改 `docs/campus/design.md` / `docs/campus/methods.md`，玩法内容改 `docs/games/<game-id>/`。
+4. 更新文档：校园内容改 `docs/campus/design.md` / `docs/campus/methods.md`，玩法内容改 `games/<game-id>/`。
 5. 提交 Pull Request，说明改动内容、验证方式、素材来源与许可。
 
 ## 代码与内容约定
@@ -53,15 +53,15 @@
 ## 新增内容的位置
 
 - 校园建筑参数与生成：根目录对应模块（如 `buildings.js`、`district.js`、`modern.js`、`gym.js`、`perimeter.js`、`landscape.js` 等）。
-- 共享校园内容：`src/campus-common/` 与 `assets/campus-common/`；主模块：`src/campus-walking/` 与 `assets/campus-walking/`；游戏模块：`src/games/<game-id>/` 与 `assets/games/<game-id>/`；公共纯工具：`src/utils/`；平台壳与主菜单：`src/shell/`；Blender 源工程与导出脚本：`blender/`。
-- 游戏模块：独立 JS 模块与对应 `docs/games/<game-id>/README.md`；若新增运行时目录，请同步更新 `scripts/build-site.sh`。
-- 文档配图：`docs/campus/images/`；游戏截图：`docs/games/<game-id>/images/`，只保留当前有效的少量截图，不提交旧版本过程截图。
+- 共享校园内容：`campus-common/` 与 `campus-common/assets/`；主模块：`campus-walking/` 与 `campus-walking/assets/`；游戏模块：`games/<game-id>/` 与 `games/<game-id>/assets/`；公共纯工具：`utils/`；平台壳与主菜单：`shell/`；Blender 源工程与导出脚本：共享工具在 `scripts/blender/`，校园共享内容在 `campus-common/blender/`，游戏专属在 `games/<game-id>/blender/`。
+- 游戏模块：独立 JS 模块与对应 `games/<game-id>/README.md`；若新增运行时目录，请同步更新 `scripts/build-site.sh`；注意 `blender/` 等开发文件不进入站点。
+- 文档配图：`docs/campus/images/`；游戏截图：`games/<game-id>/images/`，只保留当前有效的少量截图，不提交旧版本过程截图。
 
 ## 素材与授权要求
 
 - 仓库只收录可公开使用的素材；**不要提交**来源不明的参考原图、网页快照、第三方压缩包或未确认授权的照片、贴图。
-- 第三方素材必须保留作者、原始链接、许可名称与改动说明；运行时会展示的素材同步登记到 对应游戏目录下的 `credits.html`（四牌楼 2058：`docs/games/sipailou-2058/credits.html`）。
-- 南门字牌贴图 `assets/campus-common/models/plaques.png` 的来源授权仍待核对；如你提交相关改动，请优先替换为无版权风险的方案（加载失败时游戏已有字体回退）。
+- 第三方素材必须保留作者、原始链接、许可名称与改动说明；运行时会展示的素材同步登记到 对应游戏目录下的 `credits.html`（四牌楼 2058：`games/sipailou-2058/credits.html`）。
+- 南门字牌贴图 `campus-common/assets/models/plaques.png` 的来源授权仍待核对；如你提交相关改动，请优先替换为无版权风险的方案（加载失败时游戏已有字体回退）。
 - 不使用可能侵犯他人肖像、商标或版权的素材；AI 生成内容需在 PR 中说明来源与可开源依据。
 - 考证资料仅记录公开来源链接与结论，不把原始照片或网页快照打包进仓库。
 

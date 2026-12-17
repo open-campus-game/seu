@@ -1,6 +1,6 @@
 # 开放校园 · 东南大学 设计方法与制作流程
 
-本文记录“怎样做出可信、可玩、可持续维护的开放校园”，供后续建模、开发和贡献者参考。具体校园空间设计见[总体设计方案](design.md)，游戏模块设计见[游戏模块文档](../games/README.md)。
+本文记录“怎样做出可信、可玩、可持续维护的开放校园”，供后续建模、开发和贡献者参考。具体校园空间设计见[总体设计方案](design.md)，游戏模块设计见[游戏模块文档](../../games/README.md)。
 
 ## 一、资料考证与精度标准
 
@@ -38,12 +38,12 @@
    - `buildings.js`、`facades.js`、`district.js`、`modern.js`、`gym.js`、`auditorium.js` 等用 Three.js 与参数化几何描述建筑尺度、层高、开间、柱廊、山花、窗列与台阶段。
    - `geometry.js` 提供基础几何与变换工具；`scripts/export.mjs` 将几何数据交给 Blender 脚本。
 2. **Blender 工程**
-   - `blender/campus-common/build.py` 在 Blender 中转换坐标、按建筑与材质分组并生成 `blender/campus-common/sipailou.blend` 基础工程。
-   - 大礼堂、老体育馆、南大门、敌人、装备等各有独立脚本或工程（校园共享内容在 `blender/campus-common/`，游戏专属资产在 `blender/games/<game-id>/`，公共工具在 `blender/tools/`；详见 `blender/README.md`）。
-   - 手工修改应另存独立工程；导出时使用 `blender/tools/export-model.py`（或对应导出步骤），避免批量生成脚本覆盖手改成果。
+   - `campus-common/blender/build.py` 在 Blender 中转换坐标、按建筑与材质分组并生成 `campus-common/blender/sipailou.blend` 基础工程。
+   - 大礼堂、老体育馆、南大门、敌人、装备等各有独立脚本或工程（校园共享内容在 `campus-common/blender/`，游戏专属资产在 `games/<game-id>/blender/`，公共工具在 `scripts/blender/`；详见 `blender/README.md`）。
+   - 手工修改应另存独立工程；导出时使用 `scripts/blender/export-model.py`（或对应导出步骤），避免批量生成脚本覆盖手改成果。
    - 运行 Blender 时建议禁用自动脚本执行（`--disable-autoexec`）并检查退出码。
 3. **GLB 运行时优先，失败时回退**
-   - 重点建筑与道具导出为 GLB：共享校园模型放入 `assets/campus-common/models/`，游戏专属模型放入 `assets/games/<game-id>/models/`；网页加载成功后替换参数化基础体量，加载失败时保留简化模型。
+   - 重点建筑与道具导出为 GLB：共享校园模型放入 `campus-common/assets/models/`，游戏专属模型放入 `games/<game-id>/assets/models/`；网页加载成功后替换参数化基础体量，加载失败时保留简化模型。
    - 典型产物：`hall.glb`（大礼堂）、`south-gate.glb`（南大门）、`avenue-lamp.glb`、`repair-room.glb`、`distant-units.glb`（远景简化敌人）、`field-*.glb`、`clock-crystal.glb` 等。
 4. **浏览器实时生成的部分**
    - 道路与铺装、路缘石、草坪与草丛、树木与树冠、围墙、长椅、球场、路灯、落叶、积水涟漪、雾与天空、远景和后期效果在浏览器中生成，减少静态资源体积并方便参数调整。
@@ -102,13 +102,13 @@
 
 | 类别 | 模块 | 说明 |
 | --- | --- | --- |
-| 启动壳 | `index.html`、`src/main.js`、`src/shell/` | 静态截图主菜单、路由、模块加载与生命周期 |
-| 校园内容库 | `src/campus-common/` | 几何、建筑、场地、材质、礼堂与场景组装 `world.js`、碰撞与地面查询 |
-| 共享纯工具 | `src/utils/` | `storage.js`、`stability.js`、`quality.js`、`surface-detail.js` |
-| 主模块 | `src/campus-walking/` | 漫步东南大学：独立渲染器、主循环、漫游交互、校园图、建筑志、音频、样式与设置 |
-| 游戏模块 | `src/games/sipailou-2058/` | 决战四牌楼：2058：独立渲染器、主循环、战役流程、敌人、装备、旗舰、终战、雷达、图鉴、音频、样式与设置 |
-| 资产 | `assets/campus-common/`、`assets/campus-walking/`、`assets/games/sipailou-2058/` | 共享模型、主模块音频与截图、游戏模型 / 音频 / 截图 |
-| 资源 | `vendor/`、`blender/` | Three.js 本地副本、Blender 源工程与脚本 |
+| 启动壳 | `index.html`、`shell/main.js`、`shell/` | 静态截图主菜单、路由、模块加载与生命周期 |
+| 共享校园内容包 | `campus-common/` | 几何、建筑、场地、材质、礼堂与场景组装 `world.js`、碰撞与地面查询；另有 `assets/` 与 `campus-common/blender/` |
+| 通用纯工具 | `utils/` | `storage.js`、`stability.js`、`quality.js`、`surface-detail.js` |
+| 第一等主模块 | `campus-walking/` | 漫步东南大学：代码、`assets/`、独立渲染器、主循环、漫游交互、校园图、建筑志、音频、样式与设置 |
+| 游戏模块 | `games/sipailou-2058/` | 决战四牌楼：2058：完整包（代码、`assets/`、`campus-common/blender/`、README、credits），独立渲染、战役、音频与设置 |
+| 资产 | 各包内 `assets/` | 共享模型、主模块音频与截图、游戏模型 / 音频 / 截图 |
+| 资源 | `vendor/`、各包内 `campus-common/blender/`、`scripts/blender/` | Three.js 本地副本、Blender 源工程与共享工具 |
 | 工具 | `scripts/`、`.github/workflows/` | 本地服务器、站点组装、测试、Pages 部署 |
 
 ## 八、测试与验收
@@ -142,19 +142,19 @@ python3 scripts/test-performance.py  # 固定视角渲染工作量统计
 
 ## 九、站点构建、部署与资源管理
 
-- `scripts/build-site.sh` 只组装运行时必需文件到 `_site/`：`index.html`、`src/`、`assets/`、`vendor/`，以及构建到 `docs/games/sipailou-2058/credits.html`（兼容别名 `docs/credits-2058.html`）的许可页。
+- `scripts/build-site.sh` 只组装运行时必需文件到 `_site/`：`index.html`、`shell/`、`utils/`、`campus-common/`、`campus-walking/`、`games/`、`vendor/`；并明确排除所有 `campus-common/blender/`、`*.blend`、`*.py` 与 `*.md`，不发布 Blender 源工程与文档。
 - `.github/workflows/pages.yml` 在推送到 `main` 或手动触发时通过 GitHub Actions 部署到 GitHub Pages；需在仓库设置中把 Pages Source 设为 GitHub Actions。
 - 所有路径使用相对路径，支持 `/seu/` 子路径和自定义域名；Hash 路由无需 SPA 回退。
 - 资源原则：
   - 运行时资源优先压缩并以 GLB / MP3 / WebP 等形式存放；
   - 大型 `.blend`、视频和考证资料必要时移到 Releases、Git LFS 或外部对象存储，保持 `main` 精简；
-  - 每个第三方模型、贴图、音频都要登记作者、来源、许可与改动说明，运行时展示的资产同步写入对应游戏的 `credits.html`（四牌楼 2058 为 `docs/games/sipailou-2058/credits.html`）；
+  - 每个第三方模型、贴图、音频都要登记作者、来源、许可与改动说明，运行时展示的资产同步写入对应游戏的 `credits.html`（四牌楼 2058 为 `games/sipailou-2058/credits.html`）；
   - 不把来源不明的照片、网页快照或原模型打包进仓库。
 
 ### 资源保留原则
 
-- `assets/` 中只保留被代码或文档直接引用的运行时资产；没有引用的旧音轨、旧模型不再保留。
-- `blender/` 只保留当前运行时资产的源工程、生成脚本与导出 / 烘焙脚本；旧版角色、早期装备概念、复古人机界面风格方案以及只用于渲染旧过程截图的脚本均已清理。
+- 各包 `assets/` 中只保留被代码或文档直接引用的运行时资产；没有引用的旧音轨、旧模型不再保留。
+- 各包内 各包内 `blender/` 只保留当前运行时资产的源工程、生成脚本与导出 / 烘焙脚本；旧版角色、早期装备概念、复古人机界面风格方案以及只用于渲染旧过程截图的脚本均已清理。
 - `docs/` 只保留最终设计文档与少量当前有效截图；旧版本轮次记录、过程截图、视频与试听音频不进入仓库。
 - 新增或替换资产前先确认引用关系；删除前用代码搜索确认无运行时或文档引用。
 
@@ -162,6 +162,6 @@ python3 scripts/test-performance.py  # 固定视角渲染工作量统计
 
 1. Fork 仓库并新建分支；
 2. 启动本地服务器进行修改与验证；
-3. 更新对应设计文档（校园内容改 `docs/campus/design.md` / `methods.md`，玩法内容改 `docs/games/<game-id>/`）；
+3. 更新对应设计文档（校园内容改 `docs/campus/design.md` / `methods.md`，玩法内容改 `games/<game-id>/`）；
 4. 运行相关测试与站点构建自检；
 5. 提交 Pull Request，说明改动、验证方式、素材来源与许可。
