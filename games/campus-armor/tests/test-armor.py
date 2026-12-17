@@ -15,14 +15,25 @@ with sync_playwright() as pw:
     page.on('pageerror',lambda e:errors.append(str(e)))
     def instrument(route):
         response=route.fetch()
-        source=response.text().replace(' return {unmount(){', '''
- window.armorTest={place(x,z,a){player.position.set(x,0,z);yaw=a;turret=0;speed=0;cooldown=0},
+        source=response.text().replace('  loop()\n  return {', '''
+  loop()
+ window.armorTest={restart(){reset(0,false)},
+  marks(){return scene.children.filter(o=>o.isMesh&&o.userData.cosmetic&&!o.isInstancedMesh).length},
+  blocked(){return !freeVehicle(enemies[0].x,enemies[0].z,0)},
+  idleBattle(){
+    const render=renderer.render,getDelta=clock.getDelta;
+    try{
+      renderer.render=()=>{};clock.getDelta=()=>.05;
+      for(let i=0;i<1200&&state==='play';i++){cancelAnimationFrame(frame);loop()}
+      return hp
+    }finally{renderer.render=render;clock.getDelta=getDelta}
+  },place(x,z,a){player.position.set(x,0,z);yaw=a;turret=0;speed=0;cooldown=0},
   shot(){fire()},health(){return enemies.map(e=>e.hp)},position(){return player.position.toArray()},
   damageWall(){return rubble.filter(p=>!p.visible).length},aim(){return turret},ready(){return cooldown<=0},spawnFree(){return freeVehicle(player.position.x,player.position.z,yaw)},introVehicles(){return introVehicles.length},
   introTracks(){return introVehicles.map(v=>({links:v.track?.links.length||0,batches:v.track?.batches.length||0,travel:v.track?.travel['1']||0}))},
   enemies(){return enemies.map(e=>[e.x,e.z,e.hp])},burnt(){return enemyModels.map(m=>{let b=false;m.traverse(o=>{if(o.isMesh&&o.material?.customProgramCacheKey?.()==='armor-burnt-wreck')b=true});return b})},calm(){enemies.forEach(e=>e.cool=999)},placeEnemy(i,x,z){const e=enemies[i];e.x=x;e.z=z;e.cool=999;enemyModels[i].position.set(x,0,z)},
   lookAt(i){const e=enemies[i],dx=e.x-player.position.x,dz=e.z-player.position.z;yaw=Math.atan2(-dx,-dz);turret=0;player.rotation.y=yaw}};
- return {unmount(){''')
+ return {''')
         route.fulfill(response=response,body=source)
     page.route('**/games/campus-armor/index.js',instrument)
     page.goto(url+'#/games/campus-armor')
@@ -69,6 +80,10 @@ with sync_playwright() as pw:
     page.keyboard.down('w')
     page.wait_for_function('(initial)=>armorTest.position()[2]<initial[2]-2',arg=initial,timeout=10000)
     page.keyboard.up('w')
+    assert page.evaluate("armorTest.blocked()")
+    # Aim west at the building facade across the road.
+    page.evaluate('armorTest.place(0,110,Math.PI/2);armorTest.shot()')
+    assert page.evaluate('armorTest.marks()')==1
     # Aim at a replaceable wall panel and verify its persistent damage.
     page.evaluate('armorTest.place(22,105,0)')
     page.evaluate('armorTest.shot()')
@@ -86,13 +101,21 @@ with sync_playwright() as pw:
     page.evaluate('armorTest.placeEnemy(1,28,65);armorTest.lookAt(1);armorTest.shot()')
     page.wait_for_function('armorTest.ready()',timeout=10000)
     page.evaluate('armorTest.placeEnemy(1,28,65);armorTest.lookAt(1);armorTest.shot()')
-    assert page.evaluate('armorTest.health()')==[0,0], page.evaluate('([armorTest.health(),armorTest.aim(),armorTest.position()])')
-    page.get_by_text('任务完成',exact=True).wait_for(timeout=5000)
-    assert page.evaluate("testAudio.find(a=>a.src.includes('battle.mp3')).paused")
-    page.get_by_text('重新行动',exact=True).click()
+    page.keyboard.press('Escape')
+    page.wait_for_timeout(650)
+    page.get_by_text('继续行动',exact=True).click()
+    # A second patrol takes over without a victory panel or music restart.
+    page.wait_for_function("armorTest.health().every(h=>h===2)")
+    assert page.locator('.overlay').is_hidden()
+    assert not page.evaluate("testAudio.find(a=>a.src.includes('battle.mp3')).paused")
+    page.evaluate("armorTest.restart()")
     assert page.evaluate('armorTest.health()')==[2,2]
     assert page.evaluate('armorTest.burnt()')==[False,False]
     assert page.evaluate('armorTest.damageWall()')==0
+    assert page.evaluate('armorTest.marks()')==0
+    assert page.evaluate('armorTest.idleBattle()')==0
+    page.get_by_text('行动中止',exact=True).wait_for()
+    page.get_by_text('重新行动',exact=True).click()
     page.click('.exit');page.wait_for_selector('.hub-entry-main')
     assert page.locator('canvas').count()==0
     assert page.evaluate("testAudio.every(a=>a.paused)")

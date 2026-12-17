@@ -46,7 +46,12 @@
   野牛与灰狼车辆模型、Blender 设计工程与生成脚本（bison.blend、wolf.blend、
   motion.py、build.py）为本项目原创内容，位于 games/campus-armor/，
   随项目采用 MIT License 授权。
-  battle.mp3 由 games/campus-armor/tools/armor-score.py 混合本项目 2058 战斗分轨。
+  《差一分钟》配乐 battle.mp3、treads.mp3 与 signal.mp3 由
+  games/campus-armor/tools/armor-score.py 从零合成，为本模块原创内容，
+  随项目采用 MIT License 授权。
   sound.js、effects.js、belt.js 与车辆表现为本模块原创代码，随项目采用 MIT License。
-  briefing.mp3 使用 Gemini 3.8 Flash TTS 经 Rone 代理生成，Algenib 音色，
-  使用项目文案并经过滤波、压缩和开关麦音效处理。生成时的服务条款及再分发范围待核实。
+  战役语音使用 Gemini 3.8 Flash TTS 经 Rone 代理生成：校园广播 repeat、count、clear
+  使用 Kore 音色并加室外扩声效果；briefing.mp3 与现场指挥台词（flank、west、turn、
+  rescue、escort、crossing、repair、gate-link、avenue、approach、docked、lost、
+  incoming、home）使用 Algenib 音色并经过滤波、压缩、失真、无线电底噪与开关麦处理。
+  生成时的服务条款及再分发范围待核实。

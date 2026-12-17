@@ -10,7 +10,7 @@ const template = `
 <section id="hud" hidden>
  <div id="mission"><span id="area"></span> <span id="order"></span></div>
  <div id="dispatch" role="status" hidden></div><div id="radio"></div>
- <button id="pause">Ⅱ</button><button id="lock">锁定视角</button>
+ <button id="enableAudio" hidden>开启声音</button><button id="pause">Ⅱ</button><button id="lock">锁定视角</button>
  <div id="cross">＋</div><div id="bearing">▲</div>
  <div id="life"></div><button id="ammo"><span id="slot"></span><span id="supply"></span></button>
  <button class="touch" id="fire">射击</button><button class="touch" id="swap" aria-label="切换装备">⇄</button>
@@ -148,7 +148,7 @@ export function mount(ctx){
  window.dispatchEvent(new Event('campus-ready'))
  game.start()
  const unlock=()=>{game.unlockAudio()}
- addEventListener('pointerdown',unlock,{once:true});addEventListener('keydown',unlock,{once:true})
+ addEventListener('pointerdown',unlock);addEventListener('touchend',unlock);addEventListener('keydown',unlock)
  raf=requestAnimationFrame(frame)
  return {unmount(){
   cancelAnimationFrame(raf)
@@ -156,7 +156,7 @@ export function mount(ctx){
   removeEventListener('resize',resize)
   for(const type of ['pointerup','pointercancel'])removeEventListener(type,onUpStick,true)
   removeEventListener('pagehide',resetInput);removeEventListener('blur',resetInput)
-  removeEventListener('pointerdown',unlock);removeEventListener('keydown',unlock)
+  removeEventListener('touchend',unlock);removeEventListener('pointerdown',unlock);removeEventListener('keydown',unlock)
   removeEventListener('keyup',onKeyUp)
   document.removeEventListener('visibilitychange',onVis)
   document.body.classList.remove('battle','mirror')

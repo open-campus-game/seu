@@ -57,6 +57,8 @@ export function soundscape(c,destination=c.destination,environment=null){
   });
  }
  return {
+  connect(){note(587.33,c.currentTime,.24,.1);note(880,c.currentTime+.13,.34,.1)},
+  resolve(){theme([293.66,440,523.25,659.25,587.33])},
   ambience(clock,progress){
    const t=c.currentTime;
    wind.cut.setTargetAtTime(610+187*Math.sin(clock*.63),t,.23);

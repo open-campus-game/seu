@@ -42,9 +42,9 @@ with sync_playwright() as pw:
     page.locator('#sheet').get_by_text('返回',exact=True).click()
     page.locator('#sheet').get_by_text('继续',exact=True).click()
     page.keyboard.press('KeyW')
-    page.wait_for_function('window.checkMix && checkMix().sources.length===5 && checkMix().peak>.002',timeout=15000)
+    page.wait_for_function('window.checkMix && checkMix().state==="running" && checkMix().sources.length===5 && checkMix().peak>.002',timeout=15000)
     print('play',page.evaluate('checkMix()'))
-    assert page.evaluate("checkMix().sources")==['advance','assault','siege','rain','overdrive']
+    assert set(page.evaluate("checkMix().sources"))=={'advance','assault','siege','rain','overdrive'}
     page.keyboard.press('KeyP')
     page.wait_for_function("!document.getElementById('shade').hidden")
     page.locator('#sheet').get_by_text('操作与设置').click()

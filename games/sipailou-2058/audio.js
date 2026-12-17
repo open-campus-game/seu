@@ -1,3 +1,4 @@
+import {takeAudio} from '../../utils/game-audio.js'
 // Five noise transients share the mix bus. Each has a different dry attack,
 // low body, short mechanical double click and diffuse outdoor reflection.
 function makeBurst(ctx,seed){
@@ -25,7 +26,7 @@ function makeBurst(ctx,seed){
  return clip
 }
 // All four loops share a downbeat. Keep them running in phase and fade individual buses.
-export function sound(opts,walking=false){
+export function sound(opts,walking=false,onBlocked=()=>{}){
  let ctx,master,fx,noise,lastStep=0,playing=false,combat=false,boss=false,inside=false
  let interior
  let speaker,announcement,ticket=0,downbeat=0
@@ -41,7 +42,7 @@ export function sound(opts,walking=false){
  }
  function mix(){
   if(!ctx)return
-
+  onBlocked(playing&&!opts.mute&&ctx.state!=='running')
   fade(master,opts.mute||!playing?0:.86)
   fade(fx,gain('effects'))
   fade(speaker,gain('broadcast'))
@@ -60,20 +61,26 @@ export function sound(opts,walking=false){
  function bus(destination,value=1){
   const node=ctx.createGain();node.gain.value=value;node.connect(destination);return node
  }
- async function load(){
-  const names=walking?['campus','rain']:['advance','assault','siege','rain','overdrive']
-  const stems=await Promise.all(names.map(async name=>{
-   try{
-    const response=await fetch('./games/sipailou-2058/assets/audio/'+name+'.mp3')
-    if(!response.ok)throw Error(response.status)
-    return [name,await ctx.decodeAudioData(await response.arrayBuffer())]
-   }catch(e){console.warn('音轨未载入',name,e)}
-  }))
-  const start=ctx.currentTime+.075
-  downbeat=start
-  for(const entry of stems){
-   if(!entry)continue
-   const [name,buffer]=entry,source=ctx.createBufferSource()
+ const warm=walking?{}:takeAudio('sipailou-2058')
+ let disposed=false
+ async function bytes(name){
+  const url='./games/sipailou-2058/assets/audio/'+name+'.mp3'
+  const cached=await warm.clips?.get(url)
+  warm.clips?.delete(url)
+  if(cached)return cached
+  const response=await fetch(url)
+  if(!response.ok)throw Error(response.status)
+  return response.arrayBuffer()
+ }
+ function load(){
+  const names=walking?['campus','rain']:['advance','rain','assault','siege','overdrive']
+  downbeat=ctx.currentTime+.04
+  for(const name of names)startStem(name).catch(e=>console.warn('音轨未载入',name,e))
+ }
+ async function startStem(name){
+   const buffer=await ctx.decodeAudioData(await bytes(name))
+   if(disposed)return
+   const source=ctx.createBufferSource()
    tracks[name]=bus(master,0)
    source.buffer=buffer;source.loop=true;source.loopEnd=Math.min(buffer.duration,48)
    if(name==='advance'||name==='campus'){
@@ -81,9 +88,10 @@ export function sound(opts,walking=false){
     interior.type='lowpass';interior.frequency.value=inside?1450:14500
     source.connect(interior).connect(tracks[name])
    }else source.connect(tracks[name])
-   source.start(start)
-  }
-  mix()
+   // Join the same beat even when one stem downloads much later.
+   const start=Math.max(downbeat,ctx.currentTime+.015)
+   source.start(start,(start-downbeat)%source.loopEnd)
+   mix()
  }
  function roomResponse(){
   const impulse=ctx.createBuffer(2,Math.floor(ctx.sampleRate*.94),ctx.sampleRate)
@@ -110,10 +118,7 @@ export function sound(opts,walking=false){
  }
  function clip(name){
   if(!clips.has(name)){
-   const decoded=fetch('./games/sipailou-2058/assets/audio/pa-'+name+'.mp3').then(r=>{
-    if(!r.ok)throw Error(r.status)
-    return r.arrayBuffer()
-   }).then(data=>ctx.decodeAudioData(data)).catch(error=>{
+   const decoded=bytes('pa-'+name).then(data=>ctx.decodeAudioData(data)).catch(error=>{
     clips.delete(name)
     throw error
    })
@@ -166,9 +171,14 @@ export function sound(opts,walking=false){
   return broadcast(name)
  }
  function play(){
-  if(!window.AudioContext||playing)return
+  if(!window.AudioContext||disposed)return
+  if(playing){
+   if(ctx.state!=='running')ctx.resume().catch(()=>{})
+   return
+  }
   if(!ctx){
-   try{ctx=new AudioContext()}catch(error){console.warn('音频设备暂时不可用',error);return}
+   try{ctx=warm.ctx||new AudioContext()}catch(error){console.warn('音频设备暂时不可用',error);return}
+   ctx.onstatechange=()=>{if(!disposed)onBlocked(playing&&!opts.mute&&ctx.state!=='running')}
    const limiter=ctx.createDynamicsCompressor()
    limiter.threshold.value=-12;limiter.ratio.value=6;limiter.attack.value=.004
    limiter.connect(ctx.destination)
@@ -353,5 +363,5 @@ export function sound(opts,walking=false){
    parent.append(row)
   }
  }
- return {play,stop,mix,scene,tone,fire,blast,approach,step,impact,controls,finish,signal,pickup,flyby,announce,campus}
+ return {dispose(){disposed=true;playing=false;silence();(ctx||warm.ctx)?.close().catch(()=>{})},play,stop,mix,scene,tone,fire,blast,approach,step,impact,controls,finish,signal,pickup,flyby,announce,campus}
 }

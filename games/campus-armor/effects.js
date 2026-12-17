@@ -27,7 +27,7 @@ export function marchEffects(scene,mobile){
  };
  const center=attribute('centerFX',3),params=attribute('paramsFX',4),color=attribute('tintFX',4);
  const mat=new T.ShaderMaterial({
-  uniforms:{cloud:{value:texture}},transparent:true,depthWrite:false,
+  uniforms:{time:{value:0},cloud:{value:texture}},transparent:true,depthWrite:false,
   vertexShader:`
    attribute vec3 centerFX;
    attribute vec4 paramsFX,tintFX;
@@ -43,6 +43,7 @@ export function marchEffects(scene,mobile){
    }`,
   fragmentShader:`
    uniform sampler2D cloud;
+   uniform float time;
    varying vec2 q;
    varying vec4 tint;
    varying float kind;
@@ -57,6 +58,15 @@ export function marchEffects(scene,mobile){
      rgb=mix(rgb,vec3(1.,.98,.76),smoothstep(.53,.97,heat));
     }
     if(kind>1.5){rgb=tint.rgb;alpha=pow(max(0.,1.-r),2.);}
+    if(kind>2.5){
+     // A wide, stationary foot with turbulence advecting upwards.
+     float noise=texture2D(cloud,vec2(q.x,.5+.32*sin(q.y*5.-time*7.+kind))).r;
+     float side=abs(2.*q.x-1.+.17*q.y*sin(9.*q.y-time*6.+kind));
+     float heat=1.-side-.94*q.y+.43*(noise-.5)+.24*(f-.5);
+     alpha=smoothstep(-.06,.18,heat)*smoothstep(0.,.12,q.y)*(1.-smoothstep(.75,1.,q.y));
+     rgb=mix(vec3(.67,.024,.002),vec3(1.,.34,.006),smoothstep(.02,.53,heat));
+     rgb=mix(rgb,vec3(1.,.91,.42),smoothstep(.53,.91,heat));
+    }
     gl_FragColor=vec4(rgb,alpha*tint.a);
     #include <colorspace_fragment>
    }`
@@ -66,11 +76,11 @@ export function marchEffects(scene,mobile){
  const light=new T.PointLight(0xffaa48,0,18,1.6);scene.add(light);
  const events=[],particles=[],tint=new T.Color();
  function emit(x,y,a,angle,t,burst=false){
-  const seeds=Array.from({length:burst?46:13},()=>[Math.random(),Math.random(),Math.random()]);
+  const seeds=Array.from({length:burst?51:13},()=>[Math.random(),Math.random(),Math.random()]);
   events.push({x,y,a,angle,t,burst,seeds});
  }
  function update(now,s,camera){
-  camera.updateMatrixWorld();
+  mat.uniforms.time.value=now;camera.updateMatrixWorld();
   let count=0;light.intensity=0;
   function puff(x,y,a,w,h,rot,kind,c,opacity){
    if(opacity<=.01||count>=limit)return;
@@ -84,7 +94,7 @@ export function marchEffects(scene,mobile){
    const {x,y,a,angle,t,burst,seeds}=events[k],age=now-t;
    if(age>(burst?13:1.75)){events.splice(k,1);continue}
    if(age<0)continue;
-   const fade=Math.max(0,1-age/(burst?.73:.19));
+   const fade=Math.max(0,1-age/(burst?.47:.19));
    const power=fade*(burst?330:135);
    if(power>light.intensity){light.position.set(x,y+1,s-a);light.intensity=power}
    const fx=-Math.sin(angle),fa=Math.cos(angle);
@@ -107,12 +117,12 @@ export function marchEffects(scene,mobile){
      }
     }else if(i<11){
      const rise=Math.min(1,age*3.4),size=(3+v*5)*(.35+.65*rise);
-     puff(x+dx*rise*3,y+age*(3+w*6),a+da*rise*3,size,size,dir+age,1,0,Math.min(1,fade*1.9));
+     puff(x+dx*rise*1.7,y+age*(2+w*3),a+da*rise*1.7,size,size,dir+age,1,0,Math.min(1,fade*1.9));
     }else if(i<24){
      const r=(age+v*4)%4;
      if(age+v*4<4&&age<4)continue;
      const size=3+r*2.6;
-     puff(x+dx*(1+r*.6)+r*1.6,y+r*4.7,a+da*(1+r*.55),size,size*1.12,dir+r*.34,0,
+     puff(x+dx*(1+r*.6)+r*.55,y+r*3.2,a+da*(1+r*.55),size,size*1.12,dir+r*.34,0,
       r<1?0x261f1d:0x443d38,.9*(1-r/4)*Math.min(1,(13-age)/3));
     }else if(i<30){
      const size=2+age*6;
@@ -121,8 +131,14 @@ export function marchEffects(scene,mobile){
      const Y=y+age*(9+w*15)-age*age*13;
      if(Y>y-1)puff(x+dx*age*14,Y,a+da*age*14,.38,2.1,dir,2,0xffbf4d,1-age/1.65);
     }else{
-     const size=(2+v*2.2)*(1+.23*Math.sin(age*17+dir));
-     puff(x+dx*1.8,y+.72+v,a+da*1.8,size,size*1.5,dir+age*2,1,0,Math.min(.97,(9-age)*.45));
+     const side=((i-42)%3-1)*.87,along=(Math.floor((i-42)/3)-1)*1.58;
+     const height=(2.3+v*1.55)*(.88+.12*Math.sin(age*10+dir)+.09*Math.sin(age*16+w*19));
+     const fuel=Math.min(1,(9-age)/2.4);
+     if(fuel>0){
+      const h=height*fuel;
+      puff(x+fx*along+fa*side,y-.3+h*.5,a+fa*along-fx*side,
+       (1.2+u*.8)*fuel,h,0,3+dir,0,fuel*.93);
+     }
     }
    }
   }
