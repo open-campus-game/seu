@@ -21,12 +21,12 @@ async function render(){
  const route=parseHash(location.hash)
  cleanup()
  if(route.name==='hub'){
-  document.title='开放校园 · 东南大学'
+  document.title='AI开放世界校园 · 东南大学'
   renderHub(app,navigate);hideBoot();return
  }
  const mod=findModule(route.name==='campus-walking'?'campus-walking':route.id)
  if(!mod){renderHub(app,navigate);hideBoot();return}
- document.title=`${mod.title} · 开放校园 · 东南大学`
+ document.title=`${mod.title} · AI开放世界校园`
  if(boot){boot.hidden=false;boot.querySelector('#loading').textContent=`正在载入「${mod.title}」…`;boot.querySelector('progress').hidden=false;boot.querySelector('button').hidden=true}
  const container=document.createElement('div');container.className='module-root';app.append(container)
  try{

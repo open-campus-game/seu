@@ -2,7 +2,7 @@
 export const modules=[
  {
   id:'campus-walking',kind:'campus',badge:'主模块',title:'漫步东南大学',
-  subtitle:'开放校园 · 东南大学四牌楼校区',
+  subtitle:'AI开放世界校园 · 东南大学四牌楼校区',
   description:'没有任务与计时的第一人称校园漫游。走过南大门、梧桐道、大礼堂、前工院、西操场与老体育馆，查看 25 个观景点、校园图与建筑志。',
   image:'./campus-walking/assets/images/auditorium.jpg',
   accent:'#84efe7',
