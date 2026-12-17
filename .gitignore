@@ -155,3 +155,13 @@ vite.config.ts.timestamp-*
 .nx/cache
 .nx/workspace-data
 .nx/migrate-runs
+
+# Project-specific
+.DS_Store
+__pycache__/
+*.pyc
+_site/
+
+# 本地参考素材与外部资产原图可能涉及版权，不随仓库分发。
+references/
+docs/asset-review/

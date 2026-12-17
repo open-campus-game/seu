@@ -1,0 +1,115 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1,viewport-fit=cover">
+<link rel="icon" href="data:,"><title>四牌楼2058</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#081623;color:#402f24;font:15px "Songti SC",STSong,serif;overflow:hidden}canvas{display:block;touch-action:none;cursor:grab}canvas:active{cursor:grabbing}
+header,footer,nav{position:fixed;display:flex;align-items:center;gap:14px}header,nav,footer{background:#f5ead4f2;border:1px solid #94755175;border-radius:6px;box-shadow:0 4px 24px #34211030}
+header{left:24px;top:22px;padding:14px 21px}b{font-size:21px;letter-spacing:4px}small{font:10px Georgia;letter-spacing:3px;color:#865237;display:block;margin-top:4px}
+nav{right:24px;top:22px;padding:6px}button{font:inherit;color:inherit;border:0;background:transparent;cursor:pointer;padding:10px}button:hover,button:focus-visible{background:#bb955533}
+footer{bottom:32px;left:50%;transform:translateX(-50%);padding:12px 19px;white-space:nowrap;font:13px system-ui}kbd{color:#923e24}#credit{font:12px system-ui;color:#765844}
+dialog{background:#f4efdf;color:#493427;padding:24px;border:1px solid #b59a64;border-radius:6px;width:min(580px,94vw);line-height:1.9}dialog::backdrop{background:#35271769}dialog button{float:right;font-size:20px}h2{margin:0 0 10px;letter-spacing:3px}svg{width:100%;max-height:65vh}g{cursor:pointer}g:hover{fill:#ab592f}#spot{border-left:1px solid #9e765e70;padding-left:15px;color:#75472c}
+#pad,#rush,#tip{display:none}
+@media(any-pointer:coarse),(max-width:800px){
+ body{overscroll-behavior:none;-webkit-text-size-adjust:100%;--left:calc(14px + env(safe-area-inset-left));--right:calc(14px + env(safe-area-inset-right));--base:calc(24px + env(safe-area-inset-bottom));--top:calc(8px + env(safe-area-inset-top))}
+ main{position:fixed;z-index:1;left:var(--vx,0px);top:var(--vy,0px);width:var(--vw,100%);height:100%;height:var(--vh,100dvh);pointer-events:none;user-select:none;-webkit-user-select:none}
+ footer,small,nav span{display:none}
+ main button,#pad{pointer-events:auto}
+ .toolbar{position:absolute;top:var(--top);left:var(--left);right:var(--right);display:flex;align-items:center;justify-content:space-between;background:#f5ead4f2;border:1px solid #94755175;border-radius:7px;box-shadow:0 3px 14px #34211028;white-space:nowrap;container-type:inline-size}
+ header,nav{position:static;height:44px;gap:0;padding:0;background:none;box-shadow:none;border:0}
+ header{padding-left:10px}
+ nav{padding-right:3px}
+ header,nav button{line-height:1.2}
+ @container (max-width:375px){
+  .toolbar header{padding-left:6px}
+  .toolbar b{font-size:clamp(11px,4cqw,14px);letter-spacing:0}
+  .toolbar nav button{padding:0 1.35cqw;font-size:clamp(11px,3.9cqw,14px)}
+ }
+ @container (max-width:269px){.toolbar header{display:none}.toolbar nav{width:100%;justify-content:space-around}}
+ b{font-size:15px;letter-spacing:1px}
+ #spot{display:none}
+ nav button{font-size:14px;min-height:42px;padding:0 8px}
+ #pad,#rush,#tip{display:grid;position:absolute;place-items:center;bottom:var(--base);color:#fff9e7;background:#392d22a6;border:1px solid #f8e8c699;text-shadow:0 1px 3px #241b12;touch-action:none}
+ #pad{left:var(--left);width:clamp(76px,min(32vw,40vh),132px);aspect-ratio:1;border-radius:50%;font:16px system-ui}
+ #pad i{position:absolute;width:36%;height:36%;border-radius:50%;background:#faebcceb;box-shadow:0 2px 6px #21180d66}
+ #pad span{position:absolute}
+ #rush{right:var(--right);width:70px;height:70px;border-radius:50%;font-size:16px}
+ #rush[aria-pressed=true]{background:#984422e6}
+ #tip{left:50%;transform:translateX(-50%);font-size:12px;border-radius:14px;padding:5px 8px;pointer-events:none;animation:fade 1s 5s forwards}
+ @keyframes fade{to{opacity:0}}
+ #doorHint{position:absolute!important;bottom:calc(var(--base) + 139px)!important;white-space:nowrap}
+ dialog{padding:14px;max-height:88dvh;overflow:auto;overscroll-behavior:contain}
+ dialog svg{display:block;max-height:none}
+ dialog>button{position:sticky;top:0;background:#f4efdf}
+}
+@media(max-width:400px){#tip{display:none}}
+@media(max-height:450px) and (min-width:401px){#doorHint{bottom:var(--base)!important}#tip{display:none}}
+</style>
+<link rel="stylesheet" href="./signal.css"><main hidden><i id="walkDot" aria-hidden="true"></i><button id="doorHint" hidden style="position:fixed;bottom:108px;left:50%;transform:translateX(-50%);padding:12px 20px;background:#f5ead4f5;border-radius:6px"></button><div class="toolbar"><header><div><b>四牌楼2058</b><small>SIPAILOU · 南京</small></div><span id="spot">南大门</span></header>
+<nav><button class="home">首页</button><button id="bird">俯瞰<span> · B</span></button><button id="style">清晰<span> · F</span></button><button id="stability" aria-label="陀螺稳定系统">稳定</button><button id="guide">校园图<span>　M</span></button><button id="story">建筑志<span>　E</span></button></nav></div>
+<footer><span><kbd>W S</kbd>　前后</span><span><kbd>A D</kbd>　转向</span><span><kbd>Shift</kbd>　慢走</span>拖动环视　滚轮变焦<span><kbd>H</kbd>　隐藏界面</span></footer>
+<div id="pad" aria-label="上下前后走，左右转向"><span style="top:3%">▲</span><span style="bottom:3%">▼</span><span style="left:5%">◀</span><span style="right:5%">▶</span><i></i></div>
+<button id="rush" aria-pressed="false">慢走</button><div id="tip">滑动画面环视</div></main>
+<dialog><button onclick="this.parentNode.close()" aria-label="关闭">×</button><article></article></dialog>
+<section id="lobby" hidden>
+ <div class="edition">◈　南京　/　东南大学本部</div>
+ <div class="cover">
+ <div class="tag">CHAPTER　01　 ━━━　失去的七分钟</div>
+ <h1>四牌楼 <em>2058</em></h1>
+ <p>地球已遭入侵。大礼堂传来了你的声音。<br>那是七分钟后的你。</p>
+ <div id="entries"><button id="continue" hidden>继续行动</button><button id="start">突围行动 <span>约 5 分钟　↗</span></button><button id="walk">漫步校园 <span>探索　↗</span></button></div>
+ <button id="settings">⚙　操作与设置</button><button id="collection">◇　作战图鉴</button>
+ </div><div class="edition lower">SIPAILOU　 /　 32°03′ N　118°47′ E</div>
+</section>
+<dialog id="archive" aria-labelledby="assetName">
+ <div class="assetHead"><small></small><button data-close aria-label="关闭图鉴">×</button></div>
+ <h2 id="assetName"></h2>
+ <div class="exhibit"></div>
+ <p></p>
+ <div class="assetNav"><button data-back>← 上一件</button><span>拖动旋转</span><button data-next>下一件 →</button></div>
+</dialog>
+<section id="hud" hidden>
+ <div id="mission"><span id="area"></span> <span id="order"></span></div>
+ <div id="dispatch" role="status" hidden></div><div id="radio"></div>
+ <button id="pause">Ⅱ</button><button id="lock">锁定视角</button>
+ <div id="cross">＋</div><div id="bearing">▲</div>
+ <div id="life"></div><button id="ammo"><span id="slot"></span><span id="supply"></span></button>
+ <button class="touch" id="fire">射击</button><button class="touch" id="swap" aria-label="切换装备">⇄</button>
+ <div id="wheel" hidden></div>
+</section>
+<section id="shade" hidden><div id="sheet"></div></section>
+<style>
+#boot{position:fixed;inset:0;z-index:20;display:grid;align-content:center;justify-items:start;padding:8vw;background:radial-gradient(ellipse at 80% 10%,#23425a,transparent 65%),#071421;color:#dceaf3;font:15px/1.65 system-ui}
+#boot strong{font-size:clamp(32px,6vw,74px);letter-spacing:-.04em}
+#boot em{color:#84efe7}
+#boot p{max-width:34em;overflow-wrap:anywhere}
+#boot button{background:#84efe7;color:#092031;padding:9px 20px}
+#boot progress{width:min(260px,70vw);height:5px;accent-color:#84efe7}
+</style>
+<div id="boot" role="status">
+ <strong>四牌楼 <em>2058</em></strong>
+ <p id="loading">正在加载校园与三维模型…</p>
+ <progress></progress>
+ <button hidden onclick="location.reload()">重新加载</button>
+ <noscript>请允许浏览器运行 JavaScript。</noscript>
+</div>
+<script>
+(()=>{
+ const screen=document.getElementById('boot'),label=document.getElementById('loading')
+ const retry=screen.querySelector('button'),bar=screen.querySelector('progress')
+ function fail(message){
+  screen.hidden=false;label.textContent=message;bar.hidden=true;retry.hidden=false
+ }
+ const timeout=setTimeout(()=>{
+  label.textContent='加载时间较长，请检查本地服务是否运行。也可以在 Chrome 中打开此地址。'
+  retry.hidden=false
+ },15000)
+ window.addEventListener('campus-ready',()=>{clearTimeout(timeout);screen.hidden=true},{once:true})
+ window.addEventListener('webglcontextlost',()=>fail('浏览器中断了 3D 渲染。请关闭其他 3D 页面后重新加载。'),true)
+ import('./walk.js').catch(error=>{
+  clearTimeout(timeout)
+  console.error(error)
+  fail(/WebGL/i.test(String(error))
+    ?'当前窗口无法启动 WebGL 2。请在独立的 Chrome 或 Safari 窗口中打开 '+location.href+'，并确认已启用图形加速。'
+    :'校园加载失败。请重新加载页面。错误信息为 '+error.message)
+ })
+})()
+</script></html>
