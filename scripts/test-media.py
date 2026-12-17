@@ -23,9 +23,9 @@ with sync_playwright() as pw:
         route.fulfill(response=rsp,body=src)
     page.route('**/games/sipailou-2058/audio.js',instrument)
     page.goto(url)
-    page.wait_for_selector('.hub-card-main',timeout=10000)
-    assert page.locator('.hub-card-game').count()==1
-    page.click('.hub-enter[data-route="#/games/sipailou-2058"]')
+    page.wait_for_selector('.hub-entry-main',timeout=10000)
+    assert page.locator('.hub-entry-game').count()==1
+    page.click('.hub-entry[data-route="#/games/sipailou-2058"]')
     page.wait_for_selector('canvas[data-gate=ready][data-hall=ready][data-swarm="4"][data-flagship=baked][data-props="3"][data-lamps=ready][data-crystal=ready]',timeout=30000)
     page.keyboard.press('KeyP')
     page.wait_for_function("!document.getElementById('shade').hidden")
