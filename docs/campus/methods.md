@@ -1,6 +1,6 @@
-# 开放校园 · 设计方法与制作流程
+# 开放校园 · 东南大学 设计方法与制作流程
 
-本文记录“怎样做出可信、可玩、可持续维护的开放校园”，供后续建模、开发和贡献者参考。具体校园空间设计见[总体设计方案](campus-design.md)，游戏模块设计见[游戏模块文档](games/README.md)。
+本文记录“怎样做出可信、可玩、可持续维护的开放校园”，供后续建模、开发和贡献者参考。具体校园空间设计见[总体设计方案](design.md)，游戏模块设计见[游戏模块文档](../games/README.md)。
 
 ## 一、资料考证与精度标准
 
@@ -143,19 +143,19 @@ python3 scripts/test-performance.py  # 固定视角渲染工作量统计
 
 ## 九、站点构建、部署与资源管理
 
-- `scripts/build-site.sh` 只组装运行时必需文件到 `_site/`：`index.html`、`signal.css`、根目录 `*.js`、`vendor/`、`models/`、`audio/`、`docs/credits-2058.html`。
+- `scripts/build-site.sh` 只组装运行时必需文件到 `_site/`：`index.html`、`signal.css`、根目录 `*.js`、`vendor/`、`models/`、`audio/`、`docs/games/sipailou-2058/credits.html`，构建为站内 `docs/credits-2058.html`。
 - `.github/workflows/pages.yml` 在推送到 `main` 或手动触发时通过 GitHub Actions 部署到 GitHub Pages；需在仓库设置中把 Pages Source 设为 GitHub Actions。
 - 所有路径使用相对路径，支持 `/seu/` 子路径和自定义域名；Hash 路由无需 SPA 回退。
 - 资源原则：
   - 运行时资源优先压缩并以 GLB / MP3 / WebP 等形式存放；
   - 大型 `.blend`、视频和考证资料必要时移到 Releases、Git LFS 或外部对象存储，保持 `main` 精简；
-  - 每个第三方模型、贴图、音频都要登记作者、来源、许可与改动说明，运行时展示的资产同步写入 `docs/credits-2058.html`；
+  - 每个第三方模型、贴图、音频都要登记作者、来源、许可与改动说明，运行时展示的资产同步写入对应游戏的 `credits.html`（四牌楼 2058 为 `docs/games/sipailou-2058/credits.html`，构建时输出为站内 `docs/credits-2058.html`）；
   - 不把来源不明的照片、网页快照或原模型打包进仓库。
 
 ## 十、贡献流程
 
 1. Fork 仓库并新建分支；
 2. 启动本地服务器进行修改与验证；
-3. 更新对应设计文档（校园内容改 `campus-design.md` / `methods.md`，玩法内容改 `games/`）；
+3. 更新对应设计文档（校园内容改 `docs/campus/design.md` / `methods.md`，玩法内容改 `docs/games/<game-id>/`）；
 4. 运行相关测试与站点构建自检；
 5. 提交 Pull Request，说明改动、验证方式、素材来源与许可。

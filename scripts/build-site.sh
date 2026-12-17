@@ -11,7 +11,7 @@ mkdir -p "$OUT/docs"
 
 cp "$ROOT/index.html" "$ROOT/signal.css" "$ROOT"/*.js "$OUT/"
 cp -R "$ROOT/vendor" "$ROOT/models" "$ROOT/audio" "$OUT/"
-cp "$ROOT/docs/credits-2058.html" "$OUT/docs/"
+cp "$ROOT/docs/games/sipailou-2058/credits.html" "$OUT/docs/credits-2058.html"
 
 # 部署前的最低限度自检，避免漏掉游戏启动所需文件。
 for file in index.html walk.js signal.css vendor/three.module.min.js \

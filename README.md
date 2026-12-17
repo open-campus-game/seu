@@ -1,12 +1,14 @@
-# 开放校园 Open Campus
+# 开放校园 · 东南大学
 
-一个以真实还原的校园布局与建筑为底座、由 AI 深度参与构建的 3D 开放世界。首期校园为东南大学四牌楼校区：纯静态网页、无需安装、浏览器打开即可漫步，游戏作为可插拔模块附加在校园之上。
+**SEU Open Campus** ｜ 四牌楼校区 ｜ 所属组织：[开放校园 open-campus-game](https://github.com/open-campus-game)
+
+「开放校园」是一个以真实还原的校园布局与建筑为底座、由 AI 深度参与构建的 3D 开放世界计划。本仓库是其中的**东南大学四牌楼校区**项目：纯静态网页、无需安装、浏览器打开即可漫步，游戏作为可插拔模块附加在校园之上。
 
 [🎮 在线试玩](https://open-campus-game.github.io/seu/) · [🚶 直接漫步](https://open-campus-game.github.io/seu/#walk) · [🏛️ 大礼堂](https://open-campus-game.github.io/seu/#hall) · [🌳 校园俯瞰](https://open-campus-game.github.io/seu/#overview)
 
-![大礼堂建模](docs/images/auditorium.jpg)
+![大礼堂建模](docs/campus/images/auditorium.jpg)
 
-![大礼堂观众厅与舞台](docs/images/auditorium-interior.jpg)
+![大礼堂观众厅与舞台](docs/campus/images/auditorium-interior.jpg)
 
 ## 一、玩法与未来扩展
 
@@ -15,13 +17,13 @@
 - **自由漫步**：第一人称走过南大门、梧桐道、大礼堂、孟芳图书馆、中大院、健雄院、金陵院、前工院、西操场、老体育馆与东门、西门，没有强制任务、收集物和计时。
 - **可进入的空间**：大礼堂门厅、观众厅与舞台，前工院内院及廊下步道，老体育馆两侧楼梯与门廊。
 - **校园体验**：25 个观景点、校园图（`M`）、建筑志（`E`）、梦核 / 清晰画风切换（`F`）、俯瞰（`B`）、校园广播与漫游配乐；支持键鼠和手机触屏。
-- **校园即底座**：建筑、道路、围墙、景观、光影与声音都按从整体到局部的设计组织，可继续补充室内、建筑、年代与季节。详见[开放校园总体设计方案](docs/campus-design.md)与[设计方法](docs/methods.md)。
+- **校园即底座**：建筑、道路、围墙、景观、光影与声音都按从整体到局部的设计组织，可继续补充室内、建筑、年代与季节。详见[开放校园 · 东南大学总体设计方案](docs/campus/design.md)与[设计方法](docs/campus/methods.md)。
 
 ### 已附加的游戏模块：四牌楼 2058
 
 - 约 5 分钟的第一人称科幻战役：从南大门出发，经梧桐道进入前工院与西操场两条支线，收集两枚钟芯后登上大礼堂舞台迎战「黑钟」。
 - 三件装备、多种敌人与三阶段终战；支持键鼠、纯键盘与手机横屏，带检查点、图鉴、画质分级与独立音量设置。
-- 完整设计见[四牌楼 2058 设计文档](docs/games/sipailou-2058.md)。
+- 完整设计见[四牌楼 2058 设计文档](docs/games/sipailou-2058/README.md)。
 
 ### 未来扩展
 
@@ -53,4 +55,6 @@ python3 -m http.server 8734 --bind 127.0.0.1
 # 打开 http://127.0.0.1:8734/
 ```
 
-参与流程、测试命令与代码约定见 [CONTRIBUTING.md](CONTRIBUTING.md)。项目以 [MIT License](LICENSE) 开源；第三方模型署名见[模型来源与许可](docs/credits-2058.html)。本项目是社区开源项目，与东南大学官方无关。
+参与流程、测试命令与代码约定见 [CONTRIBUTING.md](CONTRIBUTING.md)。文档导航见 [docs/README.md](docs/README.md)。
+
+项目以 [MIT License](LICENSE) 开源；第三方模型署名见[模型来源与许可](docs/games/sipailou-2058/credits.html)。本项目是社区开源项目，与东南大学官方无关。
