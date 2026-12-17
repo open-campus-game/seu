@@ -1,7 +1,7 @@
 """Build one distant-unit GLB, preserving source files and using a single draw per unit."""
 from pathlib import Path
 import bpy
-root=Path(__file__).resolve().parents[1]/'models'
+root=Path(__file__).resolve().parents[3]/'assets/games/sipailou-2058/models'
 bpy.ops.wm.read_factory_settings(use_empty=True)
 finish=bpy.data.materials.new('Distant')
 finish.use_nodes=True

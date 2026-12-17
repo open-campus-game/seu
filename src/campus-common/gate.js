@@ -23,7 +23,7 @@ export function loadGate(grain,night,ready){
       vec3 p=stoneP;
       float stain=texture2D(map,p.xy*vec2(.63,.085)).r;
       outgoingLight*=mix(.55,1.,smoothstep(.0,1.6,p.y))*(.76+.30*stain);
-      // Courtyard bounce and actual stone courses from blender/landmarks.py.
+      // Courtyard bounce and actual stone courses from blender/campus-common/south-gate.blend.
       vec3 stoneN=inverseTransformDirection(normal,viewMatrix);
       float back=(1.-smoothstep(-.48,-.08,p.z))*smoothstep(.05,.65,-stoneN.z);
       vec2 span=vec2(2.02,.62);

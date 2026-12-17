@@ -23,9 +23,9 @@ for name in joints[source.stem]:
         raise ValueError('Missing animation pivot '+name)
 if source.stem=='black-flagship':
     import runpy
-    runpy.run_path(str(Path(__file__).with_name('flagship-light.py')))
+    runpy.run_path(str(Path(__file__).resolve().parents[1]/'games/sipailou-2058/flagship-light.py'))
 else:
-    dest_dir=Path(__file__).resolve().parents[1]/('assets/campus-common/models' if source.stem in ('south-gate','avenue-lamp','repair-room') else 'assets/games/sipailou-2058/models')
+    dest_dir=Path(__file__).resolve().parents[2]/('assets/campus-common/models' if source.stem in ('south-gate','avenue-lamp','repair-room') else 'assets/games/sipailou-2058/models')
     destination=dest_dir/(source.stem+'.glb')
     bpy.ops.export_scene.gltf(filepath=str(destination), export_format='GLB',
                               export_apply=True, export_yup=True, export_texcoords=True)

@@ -1,7 +1,7 @@
 """A cut crystal suspended between two brushed metal end caps."""
 import sys
 from pathlib import Path
-sys.path.insert(0,str(Path(__file__).resolve().parent))
+sys.path.insert(0,str(Path(__file__).resolve().parents[2]/'tools'))
 from meshkit import *
 reset()
 paint('Crystal','10bcb4',.18,.16,.25)

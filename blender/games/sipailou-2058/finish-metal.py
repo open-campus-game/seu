@@ -4,7 +4,7 @@ from pathlib import Path
 from mathutils import Vector
 from mathutils.bvhtree import BVHTree
 from math import sqrt, sin, cos
-root=Path(__file__).resolve().parents[1]
+root=Path(__file__).resolve().parents[3]
 # Cosine-weighted hemisphere. Local radii keep detached animation pivots usable.
 samples=[]
 for i in range(24):
@@ -12,7 +12,7 @@ for i in range(24):
     samples.append((sqrt(t)*cos(i*2.399963),sqrt(t)*sin(i*2.399963),sqrt(1-t)))
 
 def finish(name,radius):
-    bpy.ops.wm.open_mainfile(filepath=str(root/'blender'/(name+'.blend')),load_ui=False,use_scripts=False)
+    bpy.ops.wm.open_mainfile(filepath=str(root/'blender/games/sipailou-2058'/(name+'.blend')),load_ui=False,use_scripts=False)
     bpy.ops.object.select_all(action='SELECT')
     bpy.ops.object.convert(target='MESH')
     vertices,faces,meshes=[],[],[]

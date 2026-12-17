@@ -1,9 +1,9 @@
-"""Run with blender -b --factory-startup --python blender/build.py from game folder."""
+"""Run with blender -b --factory-startup --python blender/campus-common/build.py from the repository root."""
 import bpy, json, subprocess, sys
 from mathutils import Matrix,Vector
 from pathlib import Path
-root=Path(__file__).resolve().parents[1]
-sys.path.insert(0,str(root/"blender"))
+root=Path(__file__).resolve().parents[2]
+sys.path.insert(0,str(Path(__file__).resolve().parent))
 import hall, gym
 data=json.loads(subprocess.check_output(['node',str(root/'scripts/export.mjs')]))
 bpy.ops.wm.read_factory_settings(use_empty=True)
@@ -67,4 +67,4 @@ bpy.context.object.data.energy=2.4
 scene.world=bpy.data.worlds.new('天空')
 scene.world.color=(.46,.57,.7)
 bpy.context.preferences.filepaths.save_version=0
-bpy.ops.wm.save_as_mainfile(filepath=str(root/'blender/sipailou.blend'),compress=True)
+bpy.ops.wm.save_as_mainfile(filepath=str(root/'blender/campus-common/sipailou.blend'),compress=True)

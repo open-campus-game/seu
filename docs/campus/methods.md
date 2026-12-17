@@ -38,9 +38,9 @@
    - `buildings.js`、`facades.js`、`district.js`、`modern.js`、`gym.js`、`auditorium.js` 等用 Three.js 与参数化几何描述建筑尺度、层高、开间、柱廊、山花、窗列与台阶段。
    - `geometry.js` 提供基础几何与变换工具；`scripts/export.mjs` 将几何数据交给 Blender 脚本。
 2. **Blender 工程**
-   - `blender/build.py` 在 Blender 中转换坐标、按建筑与材质分组并生成 `blender/sipailou.blend` 基础工程。
-   - 大礼堂、老体育馆、南大门、敌人、装备等各有独立脚本或工程（如 `blender/hall.py`、`blender/gym.py`、`blender/armada.py`、`blender/field.py`、`blender/south-gate.blend` 等）。
-   - 手工修改应另存独立工程；导出时使用 `blender/export-model.py`（或对应导出步骤），避免批量生成脚本覆盖手改成果。
+   - `blender/campus-common/build.py` 在 Blender 中转换坐标、按建筑与材质分组并生成 `blender/campus-common/sipailou.blend` 基础工程。
+   - 大礼堂、老体育馆、南大门、敌人、装备等各有独立脚本或工程（校园共享内容在 `blender/campus-common/`，游戏专属资产在 `blender/games/<game-id>/`，公共工具在 `blender/tools/`；详见 `blender/README.md`）。
+   - 手工修改应另存独立工程；导出时使用 `blender/tools/export-model.py`（或对应导出步骤），避免批量生成脚本覆盖手改成果。
    - 运行 Blender 时建议禁用自动脚本执行（`--disable-autoexec`）并检查退出码。
 3. **GLB 运行时优先，失败时回退**
    - 重点建筑与道具导出为 GLB：共享校园模型放入 `assets/campus-common/models/`，游戏专属模型放入 `assets/games/<game-id>/models/`；网页加载成功后替换参数化基础体量，加载失败时保留简化模型。

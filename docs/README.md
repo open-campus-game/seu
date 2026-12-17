@@ -29,6 +29,13 @@ assets/
 ├── campus-walking/            # 主模块音频与静态截图
 └── games/sipailou-2058/       # 游戏模型、音频、截图与许可页
 
+blender/
+├── README.md                  # Blender 资产定位、分层与导出约定
+├── tools/                     # 通用工具：meshkit.py、export-model.py
+├── campus-common/             # 校园共享模型源工程与生成器（建筑、南门、路灯、维修店）
+└── games/                     # 游戏专属模型源工程与生成器
+    └── sipailou-2058/
+
 docs/
 ├── README.md                  # 文档总览与目录约定
 ├── campus/                    # 校园本体（每个校园一套）

@@ -5,7 +5,7 @@ from pathlib import Path
 from math import sin, cos, pi, tau, sqrt
 from mathutils import Vector
 
-root = Path(__file__).resolve().parents[1]
+root = Path(__file__).resolve().parents[2]
 palette = {}
 hips = {}
 section = "Body"
@@ -105,7 +105,9 @@ def finish(name,bevel):
             mod.harden_normals=True
             mod.use_clamp_overlap=True
             obj.modifiers.new('Face normals','WEIGHTED_NORMAL')
-    asset_dir=root/('assets/campus-common/models' if name in ('avenue-lamp','south-gate','repair-room') else 'assets/games/sipailou-2058/models')
+    shared=name in ('avenue-lamp','south-gate','repair-room')
+    asset_dir=root/('assets/campus-common/models' if shared else 'assets/games/sipailou-2058/models')
+    blend_dir=root/('blender/campus-common' if shared else 'blender/games/sipailou-2058')
     asset_dir.mkdir(parents=True,exist_ok=True)
     bpy.ops.export_scene.gltf(filepath=str(asset_dir/(name+'.glb')),export_format='GLB',
                              export_apply=True,export_yup=True,export_texcoords=False)
@@ -117,7 +119,7 @@ def finish(name,bevel):
             view.region_3d.view_distance=19 if bevel else 5
             view.region_3d.view_location=(0,0,4.2 if bevel else 0)
             view.region_3d.view_rotation=Vector((-.3,1,-.09)).to_track_quat('-Z','Y')
-    bpy.ops.wm.save_as_mainfile(filepath=str(root/'blender'/(name+'.blend')),compress=True)
+    bpy.ops.wm.save_as_mainfile(filepath=str(blend_dir/(name+'.blend')),compress=True)
 
 def oval(m,c,r,n=20):
     x,y,z=c

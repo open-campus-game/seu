@@ -2,8 +2,8 @@
 from pathlib import Path
 import bpy,math
 from mathutils import Vector
-root=Path(__file__).resolve().parents[1]
-bpy.ops.wm.open_mainfile(filepath=str(root/'blender/black-flagship.blend'),load_ui=False,use_scripts=False)
+root=Path(__file__).resolve().parents[3]
+bpy.ops.wm.open_mainfile(filepath=str(root/'blender/games/sipailou-2058/black-flagship.blend'),load_ui=False,use_scripts=False)
 scene=bpy.context.scene
 scene.render.engine='CYCLES'
 scene.cycles.samples=12

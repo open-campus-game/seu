@@ -1,7 +1,7 @@
-"""Rebuild the four armored invaders. blender -b -t 4 -P blender/armada.py"""
+"""Rebuild the armored invaders. blender -b -t 4 -P blender/games/sipailou-2058/armada.py"""
 import sys
 from pathlib import Path
-sys.path.insert(0,str(Path(__file__).resolve().parent))
+sys.path.insert(0,str(Path(__file__).resolve().parents[2]/'tools'))
 from meshkit import *
 
 sides=(-1,1)
@@ -107,7 +107,7 @@ def guard():
     finish('iron-guard',0)
 
 def rhino(src):
-    # Kiith-Sa, Tank - near future, CC BY 3.0. See docs/credits-2058.html.
+    # Kiith-Sa, Tank - near future, CC BY 3.0. See docs/games/sipailou-2058/credits.html.
     bpy.ops.wm.open_mainfile(filepath=str(src/'tank_distribution.blend'),load_ui=False,use_scripts=False)
     dg=bpy.context.evaluated_depsgraph_get()
     meshes=[]
@@ -177,7 +177,7 @@ def scout(src):
         tree.links.new(node,bs.inputs[socket])
     bs.inputs['Emission Strength'].default_value=.6
     bpy.ops.export_scene.gltf(filepath=str(root/'assets/games/sipailou-2058/models/night-owl.glb'),export_format='GLB',export_apply=True,export_yup=True)
-    bpy.ops.wm.save_as_mainfile(filepath=str(root/'blender/night-owl.blend'),compress=True)
+    bpy.ops.wm.save_as_mainfile(filepath=str(root/'blender/games/sipailou-2058/night-owl.blend'),compress=True)
 
 def flagship_detail():
     # Keep large shadow gaps visible when the hull is seen from below the trees.

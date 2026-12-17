@@ -1,10 +1,10 @@
-"""Run blender -b -t 2 -P blender/repair-room.py from the game directory."""
+"""Run blender -b -t 2 -P blender/campus-common/repair-room.py from the repository root."""
 import bpy
 from math import sin,cos,pi,exp
 from pathlib import Path
 from mathutils import Vector
 
-root=Path(__file__).resolve().parents[1]
+root=Path(__file__).resolve().parents[2]
 bpy.ops.wm.read_factory_settings(use_empty=True)
 bpy.context.preferences.filepaths.save_version=0
 def paint(name,color,rough=.55,metal=0):
@@ -352,5 +352,5 @@ bpy.ops.object.select_all(action='SELECT')
 bpy.context.view_layer.objects.active=bpy.context.selected_objects[0]
 bpy.ops.object.join()
 bpy.context.object.name='Repair room | 1996'
-bpy.ops.wm.save_as_mainfile(filepath=str(root/'blender/repair-room.blend'),compress=True)
+bpy.ops.wm.save_as_mainfile(filepath=str(root/'blender/campus-common/repair-room.blend'),compress=True)
 bpy.ops.export_scene.gltf(filepath=str(root/'assets/campus-common/models/repair-room.glb'),export_format='GLB',export_yup=True)

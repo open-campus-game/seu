@@ -1,7 +1,7 @@
 """Three fictional, exterior-only view models. Units are in camera space."""
 import sys
 from pathlib import Path
-sys.path.insert(0,str(Path(__file__).resolve().parent))
+sys.path.insert(0,str(Path(__file__).resolve().parents[2]/'tools'))
 from meshkit import *
 
 def panel(m,x,y,z,w,h,d):
