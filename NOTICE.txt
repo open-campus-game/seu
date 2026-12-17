@@ -48,5 +48,5 @@
   随项目采用 MIT License 授权。
   battle.mp3 由 games/campus-armor/tools/armor-score.py 混合本项目 2058 战斗分轨。
   sound.js、effects.js、belt.js 与车辆表现为本模块原创代码，随项目采用 MIT License。
-  briefing.mp3 使用 Gemini 3.8 Flash TTS 经 Rone 代理生成，Charon 音色，
+  briefing.mp3 使用 Gemini 3.8 Flash TTS 经 Rone 代理生成，Algenib 音色，
   使用项目文案并经过滤波、压缩和开关麦音效处理。生成时的服务条款及再分发范围待核实。

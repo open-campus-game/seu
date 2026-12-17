@@ -18,7 +18,10 @@ with sync_playwright() as pw:
         source=response.text().replace(' return {unmount(){', '''
  window.armorTest={place(x,z,a){player.position.set(x,0,z);yaw=a;turret=0;speed=0;cooldown=0},
   shot(){fire()},health(){return enemies.map(e=>e.hp)},position(){return player.position.toArray()},
-  damageWall(){return rubble.filter(p=>!p.visible).length},aim(){return turret},ready(){return cooldown<=0},spawnFree(){return freeVehicle(player.position.x,player.position.z,yaw)},introVehicles(){return introVehicles.length}};
+  damageWall(){return rubble.filter(p=>!p.visible).length},aim(){return turret},ready(){return cooldown<=0},spawnFree(){return freeVehicle(player.position.x,player.position.z,yaw)},introVehicles(){return introVehicles.length},
+  introTracks(){return introVehicles.map(v=>({links:v.track?.links.length||0,batches:v.track?.batches.length||0,travel:v.track?.travel['1']||0}))},
+  enemies(){return enemies.map(e=>[e.x,e.z,e.hp])},burnt(){return enemyModels.map(m=>{let b=false;m.traverse(o=>{if(o.isMesh&&o.material?.customProgramCacheKey?.()==='armor-burnt-wreck')b=true});return b})},calm(){enemies.forEach(e=>e.cool=999)},placeEnemy(i,x,z){const e=enemies[i];e.x=x;e.z=z;e.cool=999;enemyModels[i].position.set(x,0,z)},
+  lookAt(i){const e=enemies[i],dx=e.x-player.position.x,dz=e.z-player.position.z;yaw=Math.atan2(-dx,-dz);turret=0;player.rotation.y=yaw}};
  return {unmount(){''')
         route.fulfill(response=response,body=source)
     page.route('**/games/campus-armor/index.js',instrument)
@@ -28,8 +31,10 @@ with sync_playwright() as pw:
     # The cinematic hides vehicles on its final shot, so only the staged count
     # is timing-independent here.
     assert page.evaluate('armorTest.introVehicles()') >= 4
-    # Wait for the first intro frame so the camera clears the hall interior.
+    # Wait for the first intro frame so the camera clears the hall interior
+    # and every moving convoy tank advances its track links.
     page.wait_for_function('armorTest.spawnFree()',timeout=10000)
+    page.wait_for_function('armorTest.introTracks().every(t=>t.links===144&&t.batches>0&&t.travel>0)',timeout=10000)
     page.wait_for_function('''()=>{
       const c=document.querySelector('.armor canvas');
       return Math.abs(c.width/c.height-c.clientWidth/c.clientHeight)<0.01
@@ -49,6 +54,9 @@ with sync_playwright() as pw:
     page.wait_for_function("testAudio.some(a=>a.src.includes('battle.mp3')&&!a.paused)")
     assert page.evaluate("testAudio.find(a=>a.src.includes('battle.mp3')).loop")
     assert page.evaluate("testAudio.find(a=>a.src.includes('briefing.mp3')).paused")
+    enemyStart=page.evaluate('armorTest.enemies()')
+    page.wait_for_function('(start)=>armorTest.enemies().some((e,i)=>Math.hypot(e[0]-start[i][0],e[1]-start[i][1])>1)',arg=enemyStart,timeout=15000)
+    page.evaluate('armorTest.calm()')
     page.click('.music-toggle')
     assert page.evaluate("testAudio.find(a=>a.src.includes('battle.mp3')).paused")
     page.click('.music-toggle')
@@ -65,23 +73,25 @@ with sync_playwright() as pw:
     page.evaluate('armorTest.place(22,105,0)')
     page.evaluate('armorTest.shot()')
     assert page.evaluate('armorTest.damageWall()')>0
-    # Fight both vehicles from the initial position using ordinary controls.
+    # Fight both vehicles from the initial position. Enemy positions are
+    # pinned inside the same evaluation as each shot because they now drive.
     page.evaluate('armorTest.place(0,110,0)')
     for _ in range(2):
-        page.keyboard.press('Space')
+        page.evaluate('armorTest.placeEnemy(0,0,55);armorTest.lookAt(0);armorTest.shot()')
         page.wait_for_function('armorTest.ready()',timeout=10000)
     assert page.evaluate('armorTest.health()')[0]==0
     page.keyboard.down('e')
     page.wait_for_function('armorTest.aim() < -0.56',timeout=5000)
     page.keyboard.up('e')
-    page.keyboard.press('Space')
+    page.evaluate('armorTest.placeEnemy(1,28,65);armorTest.lookAt(1);armorTest.shot()')
     page.wait_for_function('armorTest.ready()',timeout=10000)
-    page.keyboard.press('Space')
+    page.evaluate('armorTest.placeEnemy(1,28,65);armorTest.lookAt(1);armorTest.shot()')
     assert page.evaluate('armorTest.health()')==[0,0], page.evaluate('([armorTest.health(),armorTest.aim(),armorTest.position()])')
     page.get_by_text('任务完成',exact=True).wait_for(timeout=5000)
     assert page.evaluate("testAudio.find(a=>a.src.includes('battle.mp3')).paused")
     page.get_by_text('重新行动',exact=True).click()
     assert page.evaluate('armorTest.health()')==[2,2]
+    assert page.evaluate('armorTest.burnt()')==[False,False]
     assert page.evaluate('armorTest.damageWall()')==0
     page.click('.exit');page.wait_for_selector('.hub-entry-main')
     assert page.locator('canvas').count()==0

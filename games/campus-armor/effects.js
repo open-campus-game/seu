@@ -134,5 +134,5 @@ export function marchEffects(scene,mobile){
   geo.instanceCount=count;mesh.visible=count>0;
   if(count)for(const attr of [center,params,color])attr.needsUpdate=true;
  }
- return {emit,update,dispose(){scene.remove(mesh,light);geo.dispose();mat.dispose();texture.dispose()}};
+ return {emit,clear(){events.length=0},update,dispose(){scene.remove(mesh,light);geo.dispose();mat.dispose();texture.dispose()}};
 }
