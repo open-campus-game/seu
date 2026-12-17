@@ -30,7 +30,9 @@ export function repairShop(api,concrete){
  wall(1.97,.1,4.66,.2)
  wall(0,.48,.16,.96)
  wall(0,5.5,.16,6)
- wall(2.25,4.45,4.5,.16)
+ // Stop behind the exterior concrete return so the dado and base do not
+ // protrude through the east facade.
+ wall(2.2,4.45,4.4,.16)
  for(const [x,w] of [[-2,3.12],[1.67,1.54]]){
   const entry=x<0
   box(entry?x:0,3.08,entry?.1:x,entry?w:.21,.91,entry?.24:w,paint)

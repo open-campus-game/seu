@@ -17,6 +17,7 @@ import {alien,animateEnemy,loadArmada,bindJoints} from './swarm.js'
 import {storage,readJSON} from '../../utils/storage.js'
 import * as T from '../../vendor/three.module.min.js'
 import {contact} from '../../utils/surface-detail.js'
+import {onWeChatAudioReady} from '../../utils/game-audio.js'
 import {part,cockpit} from './forms.js'
 const $=id=>document.getElementById(id),V=T.Vector3
 const names=['雨燕机枪','流星火箭筒','回廊霰弹枪']
@@ -69,6 +70,11 @@ export function campaign({quality,foliage,avenueProps,roots,roads,scene,camera,c
  const active=()=>state==='play'
  const audio=sound(opts,false,blocked=>{$('enableAudio').hidden=!blocked}),tone=audio.tone
  listen($('enableAudio'),'click',()=>{if(active())audio.play()})
+ let stopWeChatAudio=()=>{}
+ function waitForWeChatAudio(){
+  stopWeChatAudio()
+  stopWeChatAudio=onWeChatAudioReady(()=>{if(active())audio.play()})
+ }
  const pan=p=>Math.sin(Math.atan2(p.x-pos.x,pos.z-p.z)+yaw)
  const finale=flagshipSequence({audio,opts,trace,scraps,debris,scene,floor,pan,say})
  const openArchive=archive($('archive'))
@@ -149,6 +155,7 @@ export function campaign({quality,foliage,avenueProps,roots,roads,scene,camera,c
   gyro.quiet()
   audio.play()
   $('shade').hidden=true;state='play';document.activeElement.blur()
+  waitForWeChatAudio()
   if(mouseInput&&!locked)lockView()
  }
  function routeMap(){
@@ -947,5 +954,5 @@ export function campaign({quality,foliage,avenueProps,roots,roads,scene,camera,c
   advance(dt);updateHUD()
   return true
  }
- return {tick,start:()=>start(0,0,0,0),unlockAudio(){if(state==='play')audio.play()},dispose(){ac.abort();audio.dispose();document.exitPointerLock?.();scraps.clear?.();closeWheel(false)},draw:()=>{if(active()&&!(stage===5&&(!enemies.length||enemies.some(e=>e.kind===4&&!e.online))))drawGun(gun,opts.steady?0:kick,bob,opts.steady?0:reload,time,opts.steady,gyro.motion)}}
+ return {tick,start:()=>start(0,0,0,0),unlockAudio(){if(state==='play')audio.play()},dispose(){stopWeChatAudio();ac.abort();audio.dispose();document.exitPointerLock?.();scraps.clear?.();closeWheel(false)},draw:()=>{if(active()&&!(stage===5&&(!enemies.length||enemies.some(e=>e.kind===4&&!e.online))))drawGun(gun,opts.steady?0:kick,bob,opts.steady?0:reload,time,opts.steady,gyro.motion)}}
 }

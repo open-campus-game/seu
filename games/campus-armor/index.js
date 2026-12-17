@@ -2,7 +2,7 @@ import { insideBay } from './station.js'
 import { score } from './score.js'
 import { chapters, mission, unlock, unlocked } from './campaign.js'
 import { comms } from './comms.js'
-import { takeAudio } from '../../utils/game-audio.js'
+import { takeAudio, onWeChatAudioReady } from '../../utils/game-audio.js'
 import { buildingDamage } from './damage.js'
 import { battlefield } from './combat.js'
 import { vehicleSpace, pursue, delta } from './driving.js'
@@ -99,7 +99,8 @@ export function mount({ container, navigate }) {
     player,
     enemyModels = [],
     audio = null,
-    mix = null
+    mix = null,
+    stopWeChatAudio = null
   const ENEMY_START = chapters[0].enemies
   let stage = 0,
     highest = unlocked()
@@ -306,6 +307,8 @@ export function mount({ container, navigate }) {
     if (state === 'play' && musicEnabled && music?.paused) playMusic(0.3)
   }
   root.addEventListener('click', retrySound, { signal })
+  root.addEventListener('mousedown', retrySound, { signal })
+  root.addEventListener('touchstart', retrySound, { signal, passive: true })
   root.addEventListener('touchend', retrySound, { signal, passive: true })
   root.addEventListener('pointerdown', retrySound, { signal })
   function soundReady() {
@@ -417,6 +420,39 @@ export function mount({ container, navigate }) {
       if (intro >= MUSIC_START) playMusic(0.3)
     } else if (state === 'play') playMusic(0.3)
   }
+  function waitForWeChatAudio() {
+    stopWeChatAudio?.()
+    stopWeChatAudio = onWeChatAudioReady(() => {
+      if (!alive) return
+      if (state === 'loading') {
+        soundReady()
+        if (openingTrack.paused && !openingTrack.ended)
+          openingTrack
+            .play()
+            .then(() => {
+              if (!alive) return
+              openingTrack.pause()
+              openingTrack.currentTime = 0
+              soundUnlocked = true
+              q('.sound-unlock').hidden = true
+              if (state === 'intro') playBriefing()
+              else if (state === 'play') playMusic(0.3)
+            })
+            .catch(() => {})
+        return
+      }
+      if (state === 'intro') {
+        soundReady()
+        playBriefing()
+        if (intro >= MUSIC_START) playMusic(0.3)
+      } else if (state === 'play') {
+        soundReady()
+        playMusic(0.3)
+        voice.retry()
+      }
+    })
+  }
+  waitForWeChatAudio()
   q('.music-toggle').onclick = () => {
     musicEnabled = !musicEnabled
     try {
@@ -520,6 +556,7 @@ export function mount({ container, navigate }) {
   function startIntro() {
     introVehicles.forEach((v) => (v.visible = true))
     state = 'intro'
+    waitForWeChatAudio()
     intro = 0
     introMusicQueued = false
     overlay.hidden = true
@@ -1129,6 +1166,7 @@ export function mount({ container, navigate }) {
   return {
     unmount() {
       alive = false
+      stopWeChatAudio?.()
       cancelAnimationFrame(frame)
       controller.abort()
       resizeObserver.disconnect()

@@ -18,10 +18,12 @@ with sync_playwright() as pw:
     brake(){keys.add('KeyW');speed=7},
     release(){keys.clear()},
     pos(){return player.position.toArray()},
+    ally(){return [missionState.ally.visible,missionState.ally.position.toArray()]},
+    friend(){const f=document.querySelector('.friend');return [f.hidden,f.className,f.textContent,document.querySelector('.nav').textContent]},
     info(){return [stage,state,hp,kills,missionState.checkpoint,missionState.repair,...enemies.map(e=>e.hp)]},
     place(x,z,a=0){player.position.set(x,0,z);speed=turret=cooldown=0;yaw=a;resetChaseCamera()},
     shoot(){fire();return [cooldown,rubble.filter(o=>!o.visible).length]},
-    breakDown(){for(let i=0;i<3;i++)missionState.hurt();this.place(missionState.ally.position.x-6,missionState.ally.position.z)},
+    breakDown(){for(let i=0;i<3;i++)missionState.hurt();const a=missionState.ally.position;this.place(a.x,a.z+6,0)},
     run(n,follow=false){
       const draw=renderer.render,delta=clock.getDelta
       const blocked=[]
@@ -54,6 +56,8 @@ with sync_playwright() as pw:
     if os.getenv('SNAPS'):page.screenshot(path='/tmp/rescue.jpg')
     assert ev('test.shoot()')==[0,0]
     ev('test.place(-141,8,Math.PI/2);test.run(35)')
+    status=ev('test.friend()')
+    assert not status[0] and 'busy' in status[1] and '接收中' in status[2] and '接收中' not in status[3],status
     page.locator('.pause').tap()
     assert ev('test.info()[1]')=='pause'
     page.locator('.start').tap()
@@ -62,11 +66,15 @@ with sync_playwright() as pw:
     assert ev('test.pos()')==[-141,0,8]
     assert page.locator('.overlay').is_hidden()
     page.wait_for_function("test.radio()[0].endsWith('/escort.mp3') && test.radio()[1]>0 && !test.radio()[2]")
-    ev('test.breakDown();test.run(105)')
+    ev('test.breakDown();test.run(20)')
+    status=ev('test.friend()')
+    assert 'repair' in status[1] and '抢修中' in status[2] and '抢修中' not in status[3],status
+    ev('test.run(85)')
     assert not ev('test.info()[5]')
     blocked=ev('test.run(1450,true)')
     assert not blocked,blocked[:5]
     assert ev('test.info()[0]')==3,ev('test.info()')
+    assert ev('test.ally()')==[True,[-30,0,56]],ev('test.ally()')
     assert page.locator('.overlay').is_hidden()
     ev('test.jump(3);test.run(1)')
     for z in [120,185,230]:

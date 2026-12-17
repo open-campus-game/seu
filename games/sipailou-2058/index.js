@@ -148,7 +148,7 @@ export function mount(ctx){
  window.dispatchEvent(new Event('campus-ready'))
  game.start()
  const unlock=()=>{game.unlockAudio()}
- addEventListener('pointerdown',unlock);addEventListener('touchend',unlock);addEventListener('keydown',unlock)
+ addEventListener('pointerdown',unlock);addEventListener('touchstart',unlock,{passive:true});addEventListener('touchend',unlock,{passive:true});addEventListener('mousedown',unlock);addEventListener('keydown',unlock)
  raf=requestAnimationFrame(frame)
  return {unmount(){
   cancelAnimationFrame(raf)
@@ -156,7 +156,7 @@ export function mount(ctx){
   removeEventListener('resize',resize)
   for(const type of ['pointerup','pointercancel'])removeEventListener(type,onUpStick,true)
   removeEventListener('pagehide',resetInput);removeEventListener('blur',resetInput)
-  removeEventListener('touchend',unlock);removeEventListener('pointerdown',unlock);removeEventListener('keydown',unlock)
+  removeEventListener('touchend',unlock);removeEventListener('touchstart',unlock);removeEventListener('mousedown',unlock);removeEventListener('pointerdown',unlock);removeEventListener('keydown',unlock)
   removeEventListener('keyup',onKeyUp)
   document.removeEventListener('visibilitychange',onVis)
   document.body.classList.remove('battle','mirror')

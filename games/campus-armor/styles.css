@@ -423,6 +423,20 @@
 .armor .sound-unlock {
   border-color: #efc783;
   color: #ffdd9f;
+  animation: armor-audio-prompt 1.5s ease-in-out infinite;
+}
+@keyframes armor-audio-prompt {
+  50% {
+    background: #5a3d17;
+    box-shadow:
+      0 0 0 3px #efc78355,
+      0 0 14px #efc78388;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .armor .sound-unlock {
+    animation: none;
+  }
 }
 .armor .panel h1 {
   font-family: 'Songti SC', STSong, serif;
@@ -724,6 +738,39 @@
   padding: 2px 8px;
   border-bottom: 2px solid #4ebcff;
   border-radius: 3px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+}
+.armor .friend.repair {
+  color: #ffd694;
+  border-bottom-color: #ffb35c;
+}
+.armor .friend.hint {
+  color: #d6ebff;
+  border-bottom-color: #7aa9cf;
+}
+.armor .friend > i {
+  display: none;
+  width: 100%;
+  min-width: 110px;
+  height: 3px;
+  background: #071a26;
+  border-radius: 1px;
+  overflow: hidden;
+}
+.armor .friend.busy > i {
+  display: block;
+}
+.armor .friend > i > b {
+  display: block;
+  width: 0;
+  height: 100%;
+  background: #72f4cc;
+}
+.armor .friend.repair > i > b {
+  background: #ffc46b;
 }
 .armor .dock {
   position: absolute;

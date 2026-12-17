@@ -1,6 +1,14 @@
 import * as T from '../../vendor/three.module.min.js'
 import { delta } from './driving.js'
-import { insideBay, gate, markAlly, station } from './station.js'
+import {
+  insideBay,
+  gate,
+  markAlly,
+  station,
+  depotSite,
+  insideDepot,
+  maintenanceDepot,
+} from './station.js'
 
 export const chapters = [
   {
@@ -25,7 +33,8 @@ const field = [-146, 8],
     [-74, 8],
     [-74, 74],
     [-30, 74],
-  ]
+  ],
+  escortRoute = [...road, depotSite]
 const escorts = [
   [
     [-103, 8],
@@ -70,12 +79,18 @@ export function unlock(n) {
 }
 
 export function mission(scene, root, advanceTrack) {
-  const bay = station(scene, root)
+  const bay = station(scene, root),
+    depot = maintenanceDepot(scene)
   const nav = root.querySelector('.nav'),
     bar = root.querySelector('.progress i')
   const friend = document.createElement('span')
   friend.className = 'target friend'
   friend.hidden = true
+  const friendLabel = document.createElement('span'),
+    friendMeter = document.createElement('i'),
+    friendFill = document.createElement('b')
+  friendMeter.append(friendFill)
+  friend.append(friendLabel, friendMeter)
   root.querySelector('.targets').append(friend)
   const times = [0, 0, 0, 0]
   let online = false,
@@ -92,7 +107,15 @@ export function mission(scene, root, advanceTrack) {
     linked,
     announced,
     elapsed,
-    started
+    started,
+    headText = '',
+    headProgress = null,
+    headTone = 'ally'
+  function setFriend(text, value = null, tone = 'ally') {
+    headText = text
+    headProgress = value
+    headTone = tone
+  }
   function init(model) {
     ally = model
     markAlly(model)
@@ -111,17 +134,24 @@ export function mission(scene, root, advanceTrack) {
     linked = announced = waiting = started = false
     if (!retry) times.fill(0, n)
     bay.hide()
+    if (n === 2 || n === 3) depot.show()
+    else depot.hide()
     friend.hidden = true
     nav.hidden = false
     bar.parentElement.hidden = true
-    ally.visible = n === 1 || n === 2
-    const [x, z] = step ? road[step - 1] : field
+    setFriend('')
+    ally.visible = n === 1 || n === 2 || n === 3
+    const [x, z] = n === 3 ? depotSite : step ? road[step - 1] : field
     if (!continuous || n !== 2) {
       ally.position.set(x, 0, z)
-      ally.rotation.y = step === 1 ? Math.PI : -Math.PI / 2
+      if (n === 3) ally.rotation.y = 0
+      else if (step === 1) ally.rotation.y = Math.PI
+      else if (step === 3) ally.rotation.y = 0
+      else ally.rotation.y = -Math.PI / 2
     }
     if (step === 1) return [x - 10, z, -Math.PI / 2]
     if (step === 2) return [x, z - 10, Math.PI]
+    if (step === 3) return [x, z + 10, 0]
     return chapters[n].spawn
   }
   function locate(camera) {
@@ -133,7 +163,13 @@ export function mission(scene, root, advanceTrack) {
       .project(camera)
     if (p.z >= 1 || Math.abs(p.x) > 0.88 || Math.abs(p.y) > 1) return
     friend.hidden = false
-    friend.textContent = '❯❯  灰狼 · ' + (stage === 1 ? '待救援' : armor ? '友军' : '抢修')
+    const label = '❯❯  灰狼 · ' + (headText || (stage === 1 ? '待救援' : stage === 2 ? (armor ? '友军' : '抢修') : '已归队'))
+    if (friendLabel.textContent !== label) friendLabel.textContent = label
+    friend.classList.toggle('busy', headProgress != null)
+    friend.classList.toggle('repair', headTone === 'repair')
+    friend.classList.toggle('hint', headTone === 'hint')
+    if (headProgress != null)
+      friendFill.style.width = Math.max(0, Math.min(1, headProgress)) * 100 + '%'
     friend.style.left = (0.5 + p.x * 0.5) * 100 + '%'
     friend.style.top = Math.max(12, 50 - p.y * 50) + '%'
   }
@@ -177,6 +213,9 @@ export function mission(scene, root, advanceTrack) {
     const nearest = live.sort((a, b) => distance(player, [a.x, a.z]) - distance(player, [b.x, b.z]))[0]
     const point = nearest && [nearest.x, nearest.z]
     const show = (target, label, value) => guide(player, yaw, target, label, value)
+    if (stage === 2) depot.update(insideDepot(ally.position))
+    else if (stage === 3) depot.update(true)
+    setFriend(stage === 1 ? '待救援' : stage === 2 ? (armor ? '友军' : '抢修') : stage === 3 ? '已归队' : '')
     if (!stage) {
       if (!live.length) {
         if (wave) return true
@@ -216,11 +255,16 @@ export function mission(scene, root, advanceTrack) {
       else if (wave === 1) show(road[0], '向北通过回廊')
       else if (live.length === 0 && started) {
         if (parked) progress += dt
-        show(
-          at,
-          d > 7 ? '靠近蓝色双箭头灰狼' : parked ? '接收中 · 保持停车' : '停车接收记录',
-          progress / 4,
-        )
+        if (d > 7) {
+          setFriend('靠近并停车接收', null, 'hint')
+          show(at, '靠近蓝色双箭头灰狼')
+        } else if (parked) {
+          setFriend('接收中 · ' + Math.max(0, 4 - progress).toFixed(1) + ' 秒', progress / 4, 'busy')
+          show(at, '接收演习记录')
+        } else {
+          setFriend('停车接收记录', progress > 0 ? progress / 4 : null, 'busy')
+          show(at, '停车接收演习记录')
+        }
         return progress >= 4
       }
       if (wave === 2) started = true
@@ -229,7 +273,11 @@ export function mission(scene, root, advanceTrack) {
     if (stage === 2) {
       if (!armor) {
         if (parked) progress += dt
-        show(at, parked ? '正在抢修' : '靠近灰狼停车维修', progress / 5)
+        if (d > 7) setFriend('受损 · 靠近停车抢修', null, 'repair')
+        else if (parked)
+          setFriend('抢修中 · ' + Math.max(0, 5 - progress).toFixed(1) + ' 秒', progress / 5, 'repair')
+        else setFriend('受损 · 停车抢修', progress > 0 ? progress / 5 : null, 'repair')
+        show(at, d > 7 ? '靠近灰狼停车维修' : parked ? '抢修灰狼' : '停车抢修灰狼')
         if (progress >= 5) {
           armor = 3
           progress = 0
@@ -238,9 +286,9 @@ export function mission(scene, root, advanceTrack) {
       }
       const alreadyMoving = started
       if (!started) {
-        deploy(escorts[step])
+        if (escorts[step]) deploy(escorts[step])
         started = true
-        if (step) speak('crossing')
+        if (step && step < 3) speak('crossing')
       }
       if (d > 25) waiting = true
       if (d < 15) waiting = false
@@ -250,7 +298,7 @@ export function mission(scene, root, advanceTrack) {
         const side = player.z >= p.z ? -1 : 1
         bypass.push([p.x, p.z + side * 9], [-130, p.z + side * 9])
       }
-      const waypoint = bypass[0] || road[step]
+      const waypoint = bypass[0] || escortRoute[step]
       const [x, z] = waypoint,
         angle = Math.atan2(p.x - x, p.z - z)
       const turn = T.MathUtils.clamp(delta(angle - ally.rotation.y), -dt * 1.4, dt * 1.4)
@@ -269,16 +317,21 @@ export function mission(scene, root, advanceTrack) {
       advanceTrack(ally, travel - turn * 1.43, travel + turn * 1.43)
       if (left < 0.15 && bypass.length) bypass.shift()
       else if (left < 0.15 && !live.length && d <= 14 && alreadyMoving) {
-        if (++step === 3) return true
+        if (++step === 4) return true
         checkpoint = step
         started = false
       }
-      if (point && d < 22) show(point, '清障 · 灰狼 ' + '◆'.repeat(armor))
+      if (waiting) setFriend(step === 3 ? '在维修站附近等你' : '等你靠近', null, 'hint')
+      else if (obstructed) setFriend('让出车道', null, 'hint')
+      else if (step === 3) setFriend('进入维修站', null, 'hint')
+      if (point && d < 22) show(point, '清障 · 灰狼 ' + '◆'.repeat(armor), step / 4)
+      else if (step === 3 && !live.length)
+        show(depotSite, waiting ? '灰狼等你靠近' : '跟随灰狼进入维修站', step / 4)
       else
         show(
           at,
           waiting ? '灰狼等你靠近' : obstructed ? '让出车道' : '跟随灰狼 ' + '◆'.repeat(armor),
-          step / 3,
+          step / 4,
         )
       return false
     }
