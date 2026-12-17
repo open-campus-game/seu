@@ -13,7 +13,7 @@ with sync_playwright() as pw:
     def intercept(route):
         response = route.fetch()
         script = response.text()
-        if route.request.url.endswith("src/modules/games/sipailou-2058/index.js"):
+        if route.request.url.endswith("src/games/sipailou-2058/index.js"):
             script = script.replace("raf=requestAnimationFrame(frame)", "window.step=frame")
             script = script.replace("game.draw()", "void 0")
         else:
@@ -123,8 +123,8 @@ with sync_playwright() as pw:
  }
  return {tick,start:()=>start(0,0,0,0),unlockAudio(){""")
         route.fulfill(response=response, body=script)
-    page.route("**/src/modules/games/sipailou-2058/index.js", intercept)
-    page.route("**/src/modules/games/sipailou-2058/campaign.js", intercept)
+    page.route("**/src/games/sipailou-2058/index.js", intercept)
+    page.route("**/src/games/sipailou-2058/campaign.js", intercept)
     page.goto(url + "#/games/sipailou-2058")
     page.wait_for_selector("canvas[data-hall=ready][data-gate=ready][data-swarm=\"4\"]")
     page.evaluate("window.clock=0")

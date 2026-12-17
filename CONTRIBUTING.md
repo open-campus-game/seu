@@ -53,7 +53,7 @@
 ## 新增内容的位置
 
 - 校园建筑参数与生成：根目录对应模块（如 `buildings.js`、`district.js`、`modern.js`、`gym.js`、`perimeter.js`、`landscape.js` 等）。
-- 共享校园内容：`src/content/seu/` 与 `assets/seu/`；主模块：`src/modules/campus/` 与 `assets/campus/`；游戏模块：`src/modules/games/<game-id>/` 与 `assets/games/<game-id>/`；公共纯工具：`src/shared/`；平台壳与主菜单：`src/shell/`；Blender 源工程与导出脚本：`blender/`。
+- 共享校园内容：`src/campus-common/` 与 `assets/campus-common/`；主模块：`src/campus-walking/` 与 `assets/campus-walking/`；游戏模块：`src/games/<game-id>/` 与 `assets/games/<game-id>/`；公共纯工具：`src/utils/`；平台壳与主菜单：`src/shell/`；Blender 源工程与导出脚本：`blender/`。
 - 游戏模块：独立 JS 模块与对应 `docs/games/<game-id>/README.md`；若新增运行时目录，请同步更新 `scripts/build-site.sh`。
 - 文档配图：`docs/campus/images/`；游戏截图：`docs/games/<game-id>/images/`，只保留当前有效的少量截图，不提交旧版本过程截图。
 
@@ -61,7 +61,7 @@
 
 - 仓库只收录可公开使用的素材；**不要提交**来源不明的参考原图、网页快照、第三方压缩包或未确认授权的照片、贴图。
 - 第三方素材必须保留作者、原始链接、许可名称与改动说明；运行时会展示的素材同步登记到 对应游戏目录下的 `credits.html`（四牌楼 2058：`docs/games/sipailou-2058/credits.html`）。
-- 南门字牌贴图 `assets/seu/models/plaques.png` 的来源授权仍待核对；如你提交相关改动，请优先替换为无版权风险的方案（加载失败时游戏已有字体回退）。
+- 南门字牌贴图 `assets/campus-common/models/plaques.png` 的来源授权仍待核对；如你提交相关改动，请优先替换为无版权风险的方案（加载失败时游戏已有字体回退）。
 - 不使用可能侵犯他人肖像、商标或版权的素材；AI 生成内容需在 PR 中说明来源与可开源依据。
 - 考证资料仅记录公开来源链接与结论，不把原始照片或网页快照打包进仓库。
 

@@ -21,7 +21,7 @@ with sync_playwright() as pw:
    }
    master=bus(limiter,0)''')
         route.fulfill(response=rsp,body=src)
-    page.route('**/src/modules/games/sipailou-2058/audio.js',instrument)
+    page.route('**/src/games/sipailou-2058/audio.js',instrument)
     page.goto(url)
     page.wait_for_selector('.hub-card-main',timeout=10000)
     assert page.locator('.hub-card-game').count()==1

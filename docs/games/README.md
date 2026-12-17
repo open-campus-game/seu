@@ -41,9 +41,9 @@
 
 ## 新模块接入约定
 
-当前已按 `src/shell/`（启动壳）+ `src/content/seu/`（纯校园内容）+ `src/modules/<id>/`（独立模块）组织。新增游戏请参考 `src/modules/games/sipailou-2058/`，按以下约定实现：
+当前已按 `src/shell/`（启动壳）+ `src/campus-common/`（纯校园内容）+ `src/<id>/`（独立模块）组织。新增游戏请参考 `src/games/sipailou-2058/`，按以下约定实现：
 
-1. **文档先行**：在 `docs/games/<game-id>/README.md` 写清目标、玩法循环、入口、操作与资源需求；许可页放 `credits.html`，最新截图放 `images/`。模块 id 使用小写短横线命名（如 `sipailou-2058`）。对应代码 `src/modules/games/<game-id>/`、资产 `assets/games/<game-id>/`。
+1. **文档先行**：在 `docs/games/<game-id>/README.md` 写清目标、玩法循环、入口、操作与资源需求；许可页放 `credits.html`，最新截图放 `images/`。模块 id 使用小写短横线命名（如 `sipailou-2058`）。对应代码 `src/games/<game-id>/`、资产 `assets/games/<game-id>/`。
 2. **独立模块**：新增独立 JS 模块与资源目录，避免修改校园层几何与漫游逻辑；确需共享能力时提取到公共模块。
 3. **入口与退出**：在大厅增加独立入口按钮或使用独立 Hash；退出时回到首页 / 漫游并恢复默认界面与输入。
 4. **不设跨会话存档**：项目不提供游戏进度 / 最佳成绩的跨会话存储，避免游戏增多后存档管理混乱；每个模块只保存自己的设置偏好到独立命名空间。

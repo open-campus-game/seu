@@ -6,7 +6,7 @@ const assert=require('node:assert/strict')
  try{
   const page=await browser.newPage()
   page.on('pageerror',console.error)
-  await page.route('**/src/modules/campus/index.js',async route=>{
+  await page.route('**/src/campus-walking/index.js',async route=>{
    const response=await route.fetch()
    let body=(await response.text()).replaceAll('raf=requestAnimationFrame(frame)','window.tick=frame')
     .replace('renderer.render(scene,camera)','window.point=pos.toArray();window.heading=yaw;renderer.render(scene,camera)')

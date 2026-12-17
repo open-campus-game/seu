@@ -43,7 +43,7 @@
    - 手工修改应另存独立工程；导出时使用 `blender/export-model.py`（或对应导出步骤），避免批量生成脚本覆盖手改成果。
    - 运行 Blender 时建议禁用自动脚本执行（`--disable-autoexec`）并检查退出码。
 3. **GLB 运行时优先，失败时回退**
-   - 重点建筑与道具导出为 GLB：共享校园模型放入 `assets/seu/models/`，游戏专属模型放入 `assets/games/<game-id>/models/`；网页加载成功后替换参数化基础体量，加载失败时保留简化模型。
+   - 重点建筑与道具导出为 GLB：共享校园模型放入 `assets/campus-common/models/`，游戏专属模型放入 `assets/games/<game-id>/models/`；网页加载成功后替换参数化基础体量，加载失败时保留简化模型。
    - 典型产物：`hall.glb`（大礼堂）、`south-gate.glb`（南大门）、`avenue-lamp.glb`、`repair-room.glb`、`distant-units.glb`（远景简化敌人）、`field-*.glb`、`clock-crystal.glb` 等。
 4. **浏览器实时生成的部分**
    - 道路与铺装、路缘石、草坪与草丛、树木与树冠、围墙、长椅、球场、路灯、落叶、积水涟漪、雾与天空、远景和后期效果在浏览器中生成，减少静态资源体积并方便参数调整。
@@ -103,11 +103,11 @@
 | 类别 | 模块 | 说明 |
 | --- | --- | --- |
 | 启动壳 | `index.html`、`src/main.js`、`src/shell/` | 静态截图主菜单、路由、模块加载与生命周期 |
-| 校园内容库 | `src/content/seu/` | 几何、建筑、场地、材质、礼堂与场景组装 `world.js`、碰撞与地面查询 |
-| 共享纯工具 | `src/shared/` | `storage.js`、`stability.js`、`quality.js`、`surface-detail.js` |
-| 主模块 | `src/modules/campus/` | 漫步东南大学：独立渲染器、主循环、漫游交互、校园图、建筑志、音频、样式与设置 |
-| 游戏模块 | `src/modules/games/sipailou-2058/` | 决战四牌楼：2058：独立渲染器、主循环、战役流程、敌人、装备、旗舰、终战、雷达、图鉴、音频、样式与设置 |
-| 资产 | `assets/seu/`、`assets/campus/`、`assets/games/sipailou-2058/` | 共享模型、主模块音频与截图、游戏模型 / 音频 / 截图 |
+| 校园内容库 | `src/campus-common/` | 几何、建筑、场地、材质、礼堂与场景组装 `world.js`、碰撞与地面查询 |
+| 共享纯工具 | `src/utils/` | `storage.js`、`stability.js`、`quality.js`、`surface-detail.js` |
+| 主模块 | `src/campus-walking/` | 漫步东南大学：独立渲染器、主循环、漫游交互、校园图、建筑志、音频、样式与设置 |
+| 游戏模块 | `src/games/sipailou-2058/` | 决战四牌楼：2058：独立渲染器、主循环、战役流程、敌人、装备、旗舰、终战、雷达、图鉴、音频、样式与设置 |
+| 资产 | `assets/campus-common/`、`assets/campus-walking/`、`assets/games/sipailou-2058/` | 共享模型、主模块音频与截图、游戏模型 / 音频 / 截图 |
 | 资源 | `vendor/`、`blender/` | Three.js 本地副本、Blender 源工程与脚本 |
 | 工具 | `scripts/`、`.github/workflows/` | 本地服务器、站点组装、测试、Pages 部署 |
 

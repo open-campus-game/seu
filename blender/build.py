@@ -59,7 +59,7 @@ gym.finish(materials)
 group=hall.create(scene)
 for obj in group.objects:
     obj.select_set(True)
-bpy.ops.export_scene.gltf(filepath=str(root/'assets/seu/assets/seu/models/hall.glb'),export_format='GLB',
+bpy.ops.export_scene.gltf(filepath=str(root/'assets/campus-common/models/hall.glb'),export_format='GLB',
                           export_apply=True,use_selection=True,export_yup=True)
 bpy.ops.object.select_all(action='DESELECT')
 bpy.ops.object.light_add(type='SUN',rotation=(.65,-.55,-.35))

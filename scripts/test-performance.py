@@ -17,8 +17,8 @@ with sync_playwright() as pw:
         else:
             src=src.replace(' return {tick,start:()=>start(0,0,0,0),unlockAudio(){',' window.bench={start,setView,enemies,spawn,renderer,opts,quality,updateWorld}\n return {tick,start:()=>start(0,0,0,0),unlockAudio(){')
         route.fulfill(response=res,body=src)
-    p.route('**/src/modules/games/sipailou-2058/index.js',patch)
-    p.route('**/src/modules/games/sipailou-2058/campaign.js',patch)
+    p.route('**/src/games/sipailou-2058/index.js',patch)
+    p.route('**/src/games/sipailou-2058/campaign.js',patch)
     p.goto(url.rstrip('/')+'/#/games/sipailou-2058')
     p.wait_for_selector('canvas[data-hall=ready][data-swarm="4"][data-props="3"][data-distance="3"]',timeout=20000)
     p.wait_for_timeout(800)

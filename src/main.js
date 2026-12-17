@@ -24,7 +24,7 @@ async function render(){
   document.title='开放校园 · 东南大学'
   renderHub(app,navigate);hideBoot();return
  }
- const mod=findModule(route.name==='campus'?'campus':route.id)
+ const mod=findModule(route.name==='campus-walking'?'campus-walking':route.id)
  if(!mod){renderHub(app,navigate);hideBoot();return}
  document.title=`${mod.title} · 开放校园 · 东南大学`
  if(boot){boot.hidden=false;boot.querySelector('#loading').textContent=`正在载入「${mod.title}」…`;boot.querySelector('progress').hidden=false;boot.querySelector('button').hidden=true}
