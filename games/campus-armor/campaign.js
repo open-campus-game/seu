@@ -246,19 +246,18 @@ export function mission(scene, root, advanceTrack) {
         ])
         speak('rescue')
       }
-      if (!wave)
+      if (!wave) {
         show(
           Math.abs(player.x) < 15 && Math.abs(player.z - 74) > 12 ? [0, 74] : road[1],
           '西操场 · 沿横路向西',
         )
-      else if (point) show(point, wave === 1 ? '清除路口拦截' : '保护蓝色双箭头 · 击毁敌车')
-      else if (wave === 1) show(road[0], '向北通过回廊')
-      else if (live.length === 0 && started) {
+        return false
+      }
+      // Reaching and stopping beside the Wolf starts the transfer even if
+      // enemy vehicles are still active elsewhere on the field.
+      if (d <= 7) {
         if (parked) progress += dt
-        if (d > 7) {
-          setFriend('靠近并停车接收', null, 'hint')
-          show(at, '靠近蓝色双箭头灰狼')
-        } else if (parked) {
+        if (parked) {
           setFriend('接收中 · ' + Math.max(0, 4 - progress).toFixed(1) + ' 秒', progress / 4, 'busy')
           show(at, '接收演习记录')
         } else {
@@ -267,7 +266,12 @@ export function mission(scene, root, advanceTrack) {
         }
         return progress >= 4
       }
-      if (wave === 2) started = true
+      if (point) show(point, wave === 1 ? '清除路口拦截' : '保护蓝色双箭头 · 击毁敌车')
+      else if (wave === 1) show(road[0], '向北通过回廊')
+      else {
+        setFriend('靠近并停车接收', null, 'hint')
+        show(at, '靠近蓝色双箭头灰狼')
+      }
       return false
     }
     if (stage === 2) {

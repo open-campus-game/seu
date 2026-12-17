@@ -52,7 +52,9 @@ with sync_playwright() as pw:
 
     ev('test.jump(1);test.place(-74,74);test.run(1);test.clearPatrol();test.place(-74,8);test.run(1)')
     page.wait_for_function("test.radio()[0].endsWith('/rescue.mp3') && test.radio()[1]>0 && !test.radio()[2]")
-    ev('test.clearPatrol();test.place(-146,-7,Math.PI);test.run(1)')
+    # Wave-two enemies are intentionally left alive: parking beside the Wolf
+    # must still start the transfer.
+    ev('test.place(-146,-7,Math.PI);test.run(1)')
     if os.getenv('SNAPS'):page.screenshot(path='/tmp/rescue.jpg')
     assert ev('test.shoot()')==[0,0]
     ev('test.place(-141,8,Math.PI/2);test.run(35)')
