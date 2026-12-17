@@ -24,8 +24,8 @@
     node scripts/test-march.mjs
     node scripts/test-wreckage.mjs
     node scripts/test-walk.cjs            # 需要 Chrome 与 Node playwright-core
-    python3 scripts/test-campaign.py      # 需要 Chrome 与 Python playwright
-    python3 scripts/test-media.py
+    python3 scripts/test-sipailou-2058-campaign.py  # 需要 Chrome 与 Python playwright
+    python3 scripts/test-sipailou-2058-media.py
     bash scripts/build-site.sh _site      # 构建并自检，确认 Blender / 文档未进入站点
    ```
 4. 更新文档：校园内容改 `docs/campus/design.md` / `docs/campus/methods.md`，游戏内容改 `games/<game-id>/README.md`。
@@ -43,7 +43,7 @@ node scripts/test-registry.mjs _site/seu
 node scripts/test-paths.mjs && node scripts/test-march.mjs && node scripts/test-wreckage.mjs
 ```
 
-需要时给 PR 加上 `full-checks` 标签，或在 Actions 手动触发工作流（`full` 保持默认开启），会并行运行浏览器检查：`test-hub.py`、`test-media.py`、`test-armor.py`、`test-armor-autoplay.py`。浏览器检查使用构建产物、模拟 GitHub Pages 子路径，并通过 `?quality=low` 降低软件渲染开销。本地可在仓库根目录复现：
+PR 不跑游戏浏览器测试。需要时手动触发 [浏览器回归测试](.github/workflows/browser-tests.yml)，它会并行运行 `test-hub.py`、`test-sipailou-2058-media.py`、`test-armor.py`、`test-armor-autoplay.py`。浏览器检查使用构建产物、模拟 GitHub Pages 子路径，并通过 `?quality=low` 降低软件渲染开销。本地可在仓库根目录复现：
 
 ```bash
 python3 -m pip install playwright==1.58.0
@@ -57,7 +57,7 @@ python3 -m http.server 8770 --bind 127.0.0.1 --directory _site
 ```bash
 export GAME_URL='http://127.0.0.1:8770/seu/?quality=low' BROWSER_CHANNEL=chromium
 python3 scripts/test-hub.py
-python3 scripts/test-media.py
+python3 scripts/test-sipailou-2058-media.py
 python3 scripts/test-armor.py
 python3 scripts/test-armor-autoplay.py
 ```

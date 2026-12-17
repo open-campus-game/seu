@@ -127,9 +127,9 @@ python3 -m http.server 8734 --bind 127.0.0.1
 node scripts/test-paths.mjs          # 道路铺装几何与路缘
 node scripts/test-march.mjs          # 敌人入场评分、绕行与飞行路线
 node scripts/test-walk.cjs           # 需要 Chrome + playwright-core，模拟帧验证可走性与开关门
-python3 scripts/test-campaign.py     # 需要 Chrome + Python Playwright，战役流程
-python3 scripts/test-media.py        # 音频解码、加载与设置持久化
-python3 scripts/test-performance.py  # 固定视角渲染工作量统计
+python3 scripts/test-sipailou-2058-campaign.py     # 需要 Chrome + Python Playwright，战役流程
+python3 scripts/test-sipailou-2058-media.py        # 音频解码、加载与设置持久化
+python3 scripts/test-sipailou-2058-performance.py  # 固定视角渲染工作量统计
 ```
 
 验收要点：

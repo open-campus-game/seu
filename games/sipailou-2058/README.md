@@ -150,5 +150,5 @@
 
 - **敌人与装备导出**：在 Blender 中编辑对应 `.blend` 后执行 `blender -b games/sipailou-2058/blender/<name>.blend --python-exit-code 1 -P scripts/blender/export-model.py`；批量生成脚本（如 `games/sipailou-2058/blender/armada.py`、`field.py`、`crystal.py`，以及校园共享的 `campus-common/blender/props.py`、`repair-room.py`）会覆盖对应工程，手改后应使用单件导出。
 - **远景模型**：运行 `blender -b --disable-autoexec --python-exit-code 1 -P games/sipailou-2058/blender/distance.py` 更新 `games/sipailou-2058/assets/models/distant-units.glb`。
-- **音频**：`scripts/siege.py` 生成四条战斗分轨，`scripts/campus.py` 生成漫游配乐，`scripts/score.py` 生成环境雨声，`scripts/radio.py` 生成校园广播；`scripts/test-media.py` 检查加载、解码、静音问题与暂停逻辑。
-- **回归测试**：`python3 scripts/test-campaign.py`（需本地服务器、Chrome 与 Python Playwright），检查进门、开火、暂停、失败重试与两种支线顺序；`python3 scripts/test-performance.py` 统计渲染工作量。
+- **音频**：`scripts/siege.py` 生成四条战斗分轨，`scripts/campus.py` 生成漫游配乐，`scripts/score.py` 生成环境雨声，`scripts/radio.py` 生成校园广播；`scripts/test-sipailou-2058-media.py` 检查加载、解码、静音问题与暂停逻辑。
+- **回归测试**：`python3 scripts/test-sipailou-2058-campaign.py`（需本地服务器、Chrome 与 Python Playwright），检查进门、开火、暂停、失败重试与两种支线顺序；`python3 scripts/test-sipailou-2058-performance.py` 统计渲染工作量。
