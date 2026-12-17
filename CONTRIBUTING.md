@@ -33,25 +33,36 @@
 
 ## PR 自动检查
 
-[检查工作流](.github/workflows/pr.yml) 对 PR 自动运行，也可手动触发。它只有读取仓库的权限，不发布站点。浏览器检查使用构建产物，模拟 GitHub Pages 的子路径。可在仓库根目录复现：
+[检查工作流](.github/workflows/pr.yml) 对 PR 自动运行，也可手动触发。它只有读取仓库的权限，不发布站点。
+
+PR 默认只跑静态检查（站点构建、模块注册、路径与碰撞等），耗时约十几秒：
 
 ```bash
 bash scripts/build-site.sh _site/seu
 node scripts/test-registry.mjs _site/seu
 node scripts/test-paths.mjs && node scripts/test-march.mjs && node scripts/test-wreckage.mjs
+```
+
+需要时给 PR 加上 `full-checks` 标签，或在 Actions 手动触发工作流（`full` 保持默认开启），会并行运行浏览器检查：`test-hub.py`、`test-media.py`、`test-armor.py`、`test-armor-autoplay.py`。浏览器检查使用构建产物、模拟 GitHub Pages 子路径，并通过 `?quality=low` 降低软件渲染开销。本地可在仓库根目录复现：
+
+```bash
 python3 -m pip install playwright==1.58.0
 python3 -m playwright install chromium
+bash scripts/build-site.sh _site/seu
 python3 -m http.server 8770 --bind 127.0.0.1 --directory _site
 ```
 
-另开终端，在仓库根目录运行：
+另开终端运行：
 
 ```bash
-export GAME_URL=http://127.0.0.1:8770/seu/ BROWSER_CHANNEL=chromium
-python3 scripts/test-hub.py && python3 scripts/test-media.py
+export GAME_URL='http://127.0.0.1:8770/seu/?quality=low' BROWSER_CHANNEL=chromium
+python3 scripts/test-hub.py
+python3 scripts/test-media.py
+python3 scripts/test-armor.py
+python3 scripts/test-armor-autoplay.py
 ```
 
-完整漫游与战役测试仍独立运行。南高院铺装连通性和终战动画断言在基线版本中未通过，修复后再纳入 PR 检查。自动检查无法判断素材授权，提交者和评审者需核对原始许可。
+完整漫游与战役测试仍独立运行。南高院铺装连通性和终战动画断言在基线版本中未通过，修复后再纳入自动检查。自动检查无法判断素材授权，提交者和评审者需核对原始许可。
 
 ## 项目结构与依赖方向
 

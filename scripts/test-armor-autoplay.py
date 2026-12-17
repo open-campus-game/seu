@@ -3,6 +3,7 @@ import os
 from playwright.sync_api import sync_playwright
 
 url=os.environ.get('GAME_URL','http://127.0.0.1:8769/')
+TIMEOUT=30000
 with sync_playwright() as pw:
     for policy in ['no-user-gesture-required','user-gesture-required']:
         browser=pw.chromium.launch(channel=os.environ.get('BROWSER_CHANNEL','chrome'),
@@ -25,13 +26,17 @@ with sync_playwright() as pw:
         page.goto(url+'#/games/campus-armor')
         page.get_by_text('跳过运镜',exact=True).wait_for(timeout=90000)
         if policy=='user-gesture-required':
-            page.get_by_text('开启声音',exact=True).wait_for(timeout=10000)
+            page.get_by_text('开启声音',exact=True).wait_for(timeout=TIMEOUT)
             assert page.evaluate("testAudio.find(a=>a.src.includes('intro.mp3')).paused")
             page.get_by_text('开启声音',exact=True).click()
-        page.wait_for_function("testAudio.some(a=>a.src.includes('intro.mp3')&&!a.paused)",timeout=10000)
+        # If the slow software renderer lets the 16 s intro finish before this
+        # check, currentTime > 0 still proves the track played.
+        page.wait_for_function(
+            "testAudio.some(a=>a.src.includes('intro.mp3')&&(!a.paused||a.currentTime>0))",
+            timeout=TIMEOUT)
         assert page.locator('.sound-unlock').is_hidden()
         if page.locator('.exit').inner_text()=='跳过运镜':
             page.locator('.exit').click()
-        page.wait_for_function("testAudio.some(a=>a.src.includes('battle.mp3')&&!a.paused)",timeout=10000)
+        page.wait_for_function("testAudio.some(a=>a.src.includes('battle.mp3')&&!a.paused)",timeout=TIMEOUT)
         assert not errors,errors
         browser.close()

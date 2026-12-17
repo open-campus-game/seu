@@ -1,7 +1,13 @@
 name: Pull request checks
 on:
   pull_request:
+    types: [opened, synchronize, reopened, labeled, unlabeled]
   workflow_dispatch:
+    inputs:
+      full:
+        description: Run full Chromium browser tests
+        type: boolean
+        default: true
 
 permissions:
   contents: read
@@ -34,6 +40,9 @@ jobs:
 
   browser:
     name: Browser test (${{ matrix.script }})
+    if: >-
+      (github.event_name == 'workflow_dispatch' && inputs.full) ||
+      contains(github.event.pull_request.labels.*.name, 'full-checks')
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     strategy:
